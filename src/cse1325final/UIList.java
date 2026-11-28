@@ -34,6 +34,7 @@ public class UIList extends JPanel {
 	private JTextField searchBar;
 	private JTable table;	
 	private DefaultTableModel columnModel; // column manager
+	private JPanel actionPanel;
 	
 	public UIList(String aTitle) {
 		super();
@@ -53,36 +54,27 @@ public class UIList extends JPanel {
 		this.titleLabel = new JLabel(this.title);
 		
 		// action panel
-		JPanel actionPanel = new UIFlowPanel();
-		actionPanel.setLayout(new FlowLayout(FlowLayout.RIGHT));
+		this.actionPanel = new UIFlowPanel();
+		this.actionPanel.setLayout(new FlowLayout(FlowLayout.RIGHT));
 		
-		JButton selectButton = new JButton("Open");
-		selectButton.addActionListener(e -> onSelected());
+//		JButton selectButton = new JButton("Open");
+//		selectButton.addActionListener(e -> onConfirmed());
 		
 		JScrollPane tableContainer = new JScrollPane(table);
 		
 		add(this.titleLabel,BorderLayout.PAGE_START);
 		add(tableContainer,BorderLayout.CENTER);
-		add(actionPanel,BorderLayout.PAGE_END);
-		
-		MouseAdapter mouseAdapter = new MouseAdapter() {
-			public void mousePressed(MouseEvent event) {
-				if (event.getClickCount() == 2) {
-					onSelected();
-				}
-			}
-		};
-		this.table.addMouseListener(mouseAdapter);
-
+		add(this.actionPanel,BorderLayout.PAGE_END);
 	}
 	
-	public void onSelected() {
-		int getSelection = this.table.getSelectedRow(); // index starts at 0 like arrays
-		System.out.println("Item " + getSelection + " selected");
-		Frontend.openTest(Frontend.getListedTests().get(getSelection) );
-		return;
-		
+	public void bindMouseAdapter(MouseAdapter mouseAdapter) {
+		this.table.addMouseListener(mouseAdapter);
 	}
+	
+	public int getSelectedRow() {
+		return this.table.getSelectedRow();
+	}
+	
 	
 	public UIList(String aTitle, String[] columns) {
 		this(aTitle);
@@ -115,6 +107,10 @@ public class UIList extends JPanel {
 	public void setTitle(String aTitle) {
 		this.title = aTitle;
 		this.titleLabel.setText(aTitle);
+	}
+	
+	public JPanel getActionPanel() {
+		return this.actionPanel;
 	}
 
 }

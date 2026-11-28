@@ -206,7 +206,7 @@ public class DataManager {
             return;
         }
 
-		// TODO!
+		// TODO! import user file data
         // (file parsing will be implemented once we
         // establish the complete user file format)
 		// consider CSV maybe? it doesn't really have to be complex
@@ -224,10 +224,10 @@ public class DataManager {
 
 	// File exporting
     public void saveUserData() {
-        // TODO!
+        // TODO! implement saving of user data
     }
 
     public void saveTestData() {
-        // TODO!
+        // TODO! implement saving of test data
     }
 }

@@ -3,7 +3,7 @@ package cse1325final;
 import java.util.ArrayList;
 
 public class Backend {
-    private static final DataManager dataManager = new DataManager(false,false);
+    private static final DataManager dataManager = new DataManager(true,true);
 
     // Only one user can be logged in at a time
     private static User currentUser;
@@ -18,7 +18,7 @@ public class Backend {
 
     // Registration authorization codes
 	// (we can probably just read these from a file. like "auth.txt" or something)
-	// TODO!
+	// TODO! solidify data handling of authcodes
     private static final String EDUCATOR_AUTH_CODE = "TODO_EDUCATOR";
     private static final String ADMIN_AUTH_CODE = "TODO_ADMIN";
 

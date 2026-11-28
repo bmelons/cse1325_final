@@ -6,6 +6,8 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 
 import javax.swing.*;
@@ -24,8 +26,14 @@ public class Frontend {
 	private static JFrame frame;
 	public static Backend backend;
 	
+	private static JPanel navbarPanel = new UIFlowPanel();
+	private static JPanel actionPanel = new UIFlowPanel();
+	
 	private static JLabel loginStatus;
 	private static UIList list;
+	
+	private static JButton editButton;
+	private static JButton createButton;
 	
 	private static ArrayList<Test> listedTests;
 	private static MainMenuStates state;
@@ -47,30 +55,27 @@ public class Frontend {
 		// SETUP, probably move to a new block if we don't end up needing to keep these variables around
 		// UI elements
 		
-		JPanel navbarPanel = new UIFlowPanel();
-		navTab = new ButtonGroup();
-		testsMenuButton = new JToggleButton("Tests");
-		scoresMenuButton = new JToggleButton("Scores");
-		testsMenuButton.addActionListener(e -> setState(MainMenuStates.TESTS));
-		scoresMenuButton.addActionListener(e -> setState(MainMenuStates.SCORES));
-		navTab.add(testsMenuButton);
-		navTab.add(scoresMenuButton);
-		navbarPanel.add(testsMenuButton);
-		navbarPanel.add(scoresMenuButton);
+		// navbar setup, state controllers are toggle buttons that 
+		testsMenuButton = makeStateController(MainMenuStates.TESTS, "View Tests");
+		scoresMenuButton = makeStateController(MainMenuStates.SCORES, "Your Gradebook");
 		scoresMenuButton.setEnabled(false);
 		
-		JPanel actionPanel = new UIFlowPanel();
+		// log-in buttons
+		actionPanel = new UIFlowPanel();
 		makeLowerActionPanelButtons(actionPanel);
-		
+		// current login status
 		loginStatus = new JLabel("Guest Account");
 		actionPanel.add(loginStatus);
 		
-//		JButton aabb = new JButton("testing test");
-//		aabb.addActionListener(e-> openUiTestMenu());
-//		actionPanel.add(aabb);
-		
-		
-		list = new UIList("",TEST_COLUMNS); // TODO: Think about how we want to handle swapping out lists, refresh the existing one or make a new instance?
+		// the list that holds tests and scores dynamically
+		list = new UIList("",TEST_COLUMNS); 
+		list.bindMouseAdapter(new MouseAdapter() {
+			public void mousePressed(MouseEvent event) {
+				int getSelectedRow = list.getSelectedRow();
+				if (event.getClickCount() == 1) onSelected(getSelectedRow);
+				if (event.getClickCount() == 2) onConfirmed(getSelectedRow);
+			}
+		});
 		
 		frame.add(navbarPanel,BorderLayout.PAGE_START);
 		frame.add(list, BorderLayout.CENTER);
@@ -83,6 +88,42 @@ public class Frontend {
 		
 	}
 	
+	public static void onSelected(int index) { // for single clicks
+		switch (state) {
+		case TESTS:
+			Test selected = listedTests.get(index);
+			User user = backend.getCurrentUser();
+			if (user == null) return;
+			boolean hasOwnership = selected.getAuthorId() == user.getID();
+			if (editButton != null) {
+				editButton.setEnabled(hasOwnership);
+			}
+			break;
+
+		default:
+			editButton.setEnabled(false);
+			break;
+		}
+		
+	}
+	
+	public static void onConfirmed(int index) {
+		// for double clicks/ok button
+		User user = backend.getCurrentUser();
+		if (user == null) return;
+		switch (state) {
+		case TESTS:
+			Test selectedTest = listedTests.get(index);
+			openTest(selectedTest);
+			break;
+
+		default:
+			break;
+		}
+		
+		return;
+	}
+	
 	public static void populateTests() {
 		ArrayList<Test> tests = backend.getAvailableTests();
 		listedTests = tests;
@@ -91,47 +132,55 @@ public class Frontend {
 			String authorName = backend.getAuthorName(test.getAuthorId());
 			Integer questionCount = test.getQuestions().size();
 			Object[] data = {test.getName(), authorName, questionCount.toString()};
-			System.out.println(data);
 			list.addRow(data);
 		}
 	}
 	
 	public static void populateScore() {
-		System.out.println("populate scores");
 		if (backend.getCurrentUser() == null) return;
 //		System.out.println(backend.getCurrentUser().toString());
 		User user = backend.getCurrentUser();
 		ArrayList<Integer> recordIds = user.getTestsTaken();
 		ArrayList<Test> testsTaken = new ArrayList<Test>();
 		for (Integer id : recordIds) {
-			System.out.println("id record thing " + id);
 			Test fetchedTest = backend.getTest(id);
 			testsTaken.add(fetchedTest);
 		}
 		list.setColumns(SCORE_COLUMNS);
 		for (Test test : testsTaken) {
 			TestRecord crecord = backend.getRecord(test, user.getID());
-			Object[] data = {test.getName(),crecord.getScore()};
+			double formattedScore = floor(crecord.getScore() * 10000)/100;
+			Object[] data = {test.getName(),formattedScore};
 			list.addRow(data);
 		}
 		
 		
 	}
 	
-	public static UITestMenu openUiTestMenu() {
+	public static double floor(double x) {
+	    int truncated = (int) x;
+	    // if x is negative and had a decimal part, subtract 1
+	    if (x < 0 && x != truncated) {
+	        return truncated - 1;
+	    }
+	    return truncated;
+	}
+
+	
+	public static UIQuestionPopup openUiTestMenu() {
 		if (!Backend.isLoggedIn()) {
 			return null;
 		}
-		UITestMenu testing = new UITestMenu(frame,backend.getAvailableTests().get(0));
+		UIQuestionPopup testing = new UIQuestionPopup(frame,backend.getAvailableTests().get(0));
 		testing.setVisible(true);
 		return testing;
 	}
 	
-	public static UITestMenu openTest(Test test) {
+	public static UIQuestionPopup openTest(Test test) {
 		if (!Backend.isLoggedIn()) {
 			return null;
 		}
-		UITestMenu testing = new UITestMenu(frame,test);
+		UIQuestionPopup testing = new UIQuestionPopup(frame,test);
 		testing.setVisible(true);
 		return testing;
 		
@@ -189,6 +238,28 @@ public class Frontend {
 		return menuBar;
 	}
 	
+	public static void makeEducatorComponents() {
+		makeEditButton();
+	}
+	
+	private static JToggleButton makeStateController(MainMenuStates associatedState, String text) {
+		JToggleButton button = new JToggleButton(text);
+		button.addActionListener(e -> setState(associatedState));
+		navTab.add(button);
+		navbarPanel.add(button);
+		return button;
+	}
+	
+	private static void makeEditButton() {
+		editButton = new JButton("Edit Test");
+		list.getActionPanel().add(editButton);
+	}
+	
+	private static void makeCreateButton() {
+		createButton = new JButton("Create Test");
+		list.getActionPanel().add(createButton);
+	}
+	
 	private static void openLogin() {
 		new UILoginRegister(frame,false);
 	}
@@ -212,10 +283,14 @@ public class Frontend {
 	}
 	
 	public static void updateLoginStatus() {
-		loginStatus.setText("Welcome, " + backend.getCurrentUser().getFullName() + "!" );
+		User user = backend.getCurrentUser();
+		loginStatus.setText("Welcome, " + user.getFullName() + "!" );
 		scoresMenuButton.setEnabled(true);
-		
+		if (user.getPermissionLevel() == PermissionLevel.EDUCATOR || user.getPermissionLevel() == PermissionLevel.EDUCATOR ) {
+			makeEducatorComponents();
+		}
 	}
+
 
 	public static ArrayList<Test> getListedTests() {
 		return listedTests;
