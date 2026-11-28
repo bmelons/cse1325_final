@@ -3,7 +3,7 @@ package cse1325final;
 import java.util.ArrayList;
 
 public class Backend {
-    private static final DataManager dataManager = new DataManager(true,true);
+    private static final DataManager dataManager = new DataManager(false,false);
 
     // Only one user can be logged in at a time
     private static User currentUser;
