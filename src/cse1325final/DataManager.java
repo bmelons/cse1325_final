@@ -1,8 +1,6 @@
 package cse1325final;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.awt.List;
 import java.io.*;
 
 public class DataManager {

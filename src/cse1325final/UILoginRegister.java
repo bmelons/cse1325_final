@@ -4,7 +4,6 @@ import java.awt.Dimension;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.GridLayout;
-import java.lang.reflect.Field;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -64,7 +63,7 @@ public class UILoginRegister extends JDialog {
 		JPanel content = new JPanel(new BorderLayout(10,10));
 		content.setBorder(new EmptyBorder(10, 20, 10, 20));
 		this.setContentPane(content);
-		BoxLayout layout = new BoxLayout(this.getContentPane(), BoxLayout.Y_AXIS);
+//		BoxLayout layout = new BoxLayout(this.getContentPane(), BoxLayout.Y_AXIS);
 		
 		setLayout(new GridLayout(ROW_COUNT,1));
 		

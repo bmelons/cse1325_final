@@ -5,10 +5,10 @@ import java.util.ArrayList;
 public class TestQuestion {
     private String question;
     private QuestionType questionType;
-    private int answer; // the index of the right answer if multiple-choice, and numeric if numeric
+    private Integer answer; // the index of the right answer if multiple-choice, and numeric if numeric
     private ArrayList<String> options;
 
-    public TestQuestion(String question, QuestionType questionType, int answer, ArrayList<String> options) {
+    public TestQuestion(String question, QuestionType questionType, Integer answer, ArrayList<String> options) {
         this.question = question;
         this.questionType = questionType;
         this.answer = answer;
@@ -17,18 +17,17 @@ public class TestQuestion {
 			? new ArrayList<>(options)
 			: new ArrayList<>();
     }
-    public TestQuestion(String question, QuestionType questionType, int answer) {
+    public TestQuestion(String question, QuestionType questionType, Integer answer) {
         this(question, questionType, answer, null);
     }
     
     public TestQuestion(TestQuestion question) {
-    	this( // copy
-    			question.question,
-    			question.questionType,
-    			question.answer,
-    			question.options
-    			);
-    	
+        this(
+            question.question,
+            question.questionType,
+            question.answer,
+            question.options != null ? new ArrayList<>(question.options) : null
+        );
     }
 
     // Question
@@ -54,7 +53,7 @@ public class TestQuestion {
         return answer;
     }
 
-    public void setAnswer(int answer) {
+    public void setAnswer(Integer answer) {
         this.answer = answer;
     }
 
@@ -68,6 +67,7 @@ public class TestQuestion {
     }
     
     public String getOption(int i) {
+    	if (getOptionCount() <= 0) return null;
         return options.get(i);
     }
 
@@ -87,6 +87,10 @@ public class TestQuestion {
         if (index >= 0 && index < options.size()) {
             options.remove(index);
         }
+    }
+    
+    public String popOption() {
+        return options.remove(options.size()-1);
     }
 
     // Check submitted answer

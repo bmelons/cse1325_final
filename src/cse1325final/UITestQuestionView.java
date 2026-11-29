@@ -1,7 +1,6 @@
 package cse1325final;
 
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Component;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -11,9 +10,7 @@ import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
-import javax.swing.JToggleButton;
 import javax.swing.border.EmptyBorder;
-import javax.swing.border.LineBorder;
 
 
 public class UITestQuestionView extends JDialog {
@@ -25,15 +22,18 @@ public class UITestQuestionView extends JDialog {
 	private UIList list;
 	
 	private JButton editButton;
+	private JButton addQButton;
+	private JButton removeQButton;
+	private JButton confirmButton;
 	
 	public UITestQuestionView(JFrame parent, Test test) {
-		super();
+		super(parent,"",true);
 		this.setSize(550, 520);
         this.setLocationRelativeTo(parent);
  		JPanel content = new JPanel(new BorderLayout(10,10));
  		content.setBorder(new EmptyBorder(10, 20, 10, 20));
  		this.setContentPane(content);
- 		BoxLayout layout = new BoxLayout(this.getContentPane(), BoxLayout.Y_AXIS);
+// 		BoxLayout layout = new BoxLayout(this.getContentPane(), BoxLayout.Y_AXIS);
         
         list = new UIList();
         add(list);
@@ -42,24 +42,53 @@ public class UITestQuestionView extends JDialog {
         
         this.list.bindMouseAdapter(new MouseAdapter() {
 			public void mousePressed(MouseEvent event) {
-				int getSelectedRow = list.getSelectedRow();
-//				if (event.getClickCount() == 1) ;
+				if (event.getClickCount() == 1) onSelected();
 				if (event.getClickCount() == 2) editSelected();
 			}
 		});
         
 	}
 	// actions
+	
+	public void onSelected() {
+		updateButtonStatus();
+	}
+	
 	public void editSelected() {
 		int selectedIndex = list.getSelectedRow();
 		TestQuestion question = this.linkedTest.getQuestion(selectedIndex);
 		openQuestion(question,selectedIndex);
 	}
 	
+	public void addQuestion() {
+		TestQuestion question = new TestQuestion("New question",QuestionType.MULTIPLE_CHOICE, 0);
+		this.getLinkedTest().addQuestion(question);
+		this.populateQuestions();
+	}
+	
+	public void removeQuestion() {
+		int selectedIndex = list.getSelectedRow();
+		this.getLinkedTest().removeQuestion(selectedIndex);
+		this.populateQuestions();
+		
+	}
+	
+	public void updateButtonStatus() {
+		boolean isAnySelected = list.getSelectionStatus();
+		System.out.println(isAnySelected);
+		this.editButton.setEnabled(isAnySelected);
+		this.addQButton.setEnabled(true);
+		this.removeQButton.setEnabled(isAnySelected);
+		
+	}
+	
 	// ui setup
 	public void populateActions() {
 		if (list == null) return;
+		this.makeAddQButton();
+		this.makeRemoveQButton();
 		this.makeEditButton();
+		this.makeConfirmButton();
 	}
 	
 	public void populateQuestions() { //"ID","Question", "Answer", "Choice Count"
@@ -68,7 +97,9 @@ public class UITestQuestionView extends JDialog {
 		for (TestQuestion question : linkedTest.getQuestions()) {
 			String answer = "#" + question.getAnswer().toString();
 			if (question.getQuestionType() == QuestionType.MULTIPLE_CHOICE) {
-				answer = "\""+question.getOption(question.getAnswer()).strip()+"\"";
+				String txt = question.getOption(question.getAnswer());
+				if (txt == null) txt = "N/A";
+				answer = "\""+txt.strip()+"\"";
 				// the string concat just adds bookending quotes
 			}
 			String count = question.getOptionCount().toString();
@@ -91,15 +122,45 @@ public class UITestQuestionView extends JDialog {
 		list.getActionPanel().add(comp);
 	}
 	
+	public void makeConfirmButton() {
+		confirmButton = new JButton("Confirm");
+		addToListButtons(confirmButton);
+		confirmButton.addActionListener(e -> {
+			close();
+		});
+	}
+
+	
+	public void makeAddQButton() {
+		addQButton = new JButton("Add");
+		addToListButtons(addQButton);
+		addQButton.addActionListener(e -> {
+			addQuestion();
+		});
+		
+	}
+	
+	public void makeRemoveQButton() {
+		removeQButton = new JButton("Remove");
+		addToListButtons(removeQButton);
+		removeQButton.addActionListener(e -> {
+			removeQuestion();
+		});
+		
+	}
+	
 	public void makeEditButton() {
 		editButton = new JButton("Edit");
 		addToListButtons(editButton);
-		editButton.addActionListener(e -> editSelected());
+		editButton.addActionListener(e -> {
+			if ( !list.getSelectionStatus() ) return;
+			editSelected();
+			});
 	}
 	
 	// setgets
 	
-	public Test getLinkedTest(Test test) {
+	public Test getLinkedTest() {
 		return this.linkedTest;
 	}
 	
@@ -121,7 +182,6 @@ public class UITestQuestionView extends JDialog {
 	}
 	
 	public void open() { // just an abstraction or setvisible for now
-		//TODO migrate UITestMenu to this more modular system
 		// but now i can put any code necesarry for closing here
 		this.setVisible(true);
 	}

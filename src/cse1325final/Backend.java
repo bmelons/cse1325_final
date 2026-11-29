@@ -97,7 +97,7 @@ public class Backend {
         }
 
         currentUser = user;
-        Frontend.updateLoginStatus();
+        Frontend.onLogin();
         return true;
     }
 
@@ -240,6 +240,14 @@ public class Backend {
 
         return test;
     }
+    
+    public void deleteTest(Test test) throws InvalidPermissionsException {
+    	
+//    	if () {
+			
+//		}
+    	
+    }
 
 	// Question management
     public void addQuestion(int testID, TestQuestion question) throws InvalidPermissionsException, InvalidTestException {
@@ -299,6 +307,10 @@ public class Backend {
 
     public Test getTest(String name) {
         return dataManager.getTest(name);
+    }
+    
+    public boolean getOwnership(Test test) {
+    	return test.getAuthorId() == currentUser.getID();
     }
     
     public TestRecord getRecord(Test test, int userID) {

@@ -1,18 +1,16 @@
 package cse1325final;
 
 import java.awt.BorderLayout;
-import java.awt.Component;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 
 import javax.swing.*;
-import javax.swing.border.Border;
 import javax.swing.border.EmptyBorder;
+
+import cse1325final.Backend.InvalidPermissionsException;
+import cse1325final.Backend.InvalidTestException;
 
 public class Frontend {
 	
@@ -34,6 +32,7 @@ public class Frontend {
 	private static JLabel loginStatus;
 	private static UIList list;
 	
+	private static JButton deleteButton;
 	private static JButton editButton;
 	private static JButton createButton;
 	
@@ -66,7 +65,7 @@ public class Frontend {
 		actionPanel = new UIFlowPanel();
 		makeLowerActionPanelButtons(actionPanel,false);
 		// current login status
-		loginStatus = new JLabel("Guest Account");
+		loginStatus = new JLabel("Logged out");
 		actionPanel.add(loginStatus);
 		
 		// the list that holds tests and scores dynamically
@@ -93,14 +92,19 @@ public class Frontend {
 	}
 	
 	public static void onSelected(int index) { // for single clicks
+		if (!backend.isLoggedIn()) return;
 		switch (state) {
 		case TESTS:
 			Test selected = listedTests.get(index);
 			User user = backend.getCurrentUser();
 			if (user == null) return;
-			boolean hasOwnership = selected.getAuthorId() == user.getID();
+			boolean hasOwnership = backend.getOwnership(selected);
 			if (editButton != null) {
 				editButton.setEnabled(hasOwnership);
+			}
+			if (deleteButton != null) {
+				editButton.setEnabled(hasOwnership || 
+						user.getPermissionLevel().equals(PermissionLevel.ADMINISTRATOR));
 			}
 			break;
 
@@ -113,6 +117,7 @@ public class Frontend {
 	
 	public static void onConfirmed(int index) {
 		// for double clicks/ok button
+		if (!backend.isLoggedIn()) return;
 		User user = backend.getCurrentUser();
 		if (user == null) return;
 		switch (state) {
@@ -133,9 +138,17 @@ public class Frontend {
 		return;
 	}
 	
-	public static void onTestEdit(int index) {
+	
+	/**
+	 * updates ui elements based on the current user or the current LACK of user
+	 */
+	public static void updateAvailability() {
+		boolean isLoggedIn = backend.isLoggedIn();
+		list.setEnabled(isLoggedIn);
+		
 		
 	}
+	
 	
 	public static void populateTests() {
 		ArrayList<Test> tests = backend.getAvailableTests();
@@ -148,6 +161,7 @@ public class Frontend {
 			Object[] data = {test.getName(), authorName, questionCount.toString()};
 			list.addRow(data);
 		}
+		updateAvailability();
 	}
 	
 	public static void populateScore() {
@@ -197,6 +211,7 @@ public class Frontend {
 		if (!Backend.isLoggedIn()) return null;
 		UITestQuestionView tqv = new UITestQuestionView(frame, test);
 		tqv.setVisible(true);
+		populateTests();
 		return tqv;
 	}
 	
@@ -211,9 +226,7 @@ public class Frontend {
 	
 	public static UITestQuestionView openDebugEditor() {
 		if (!Backend.isLoggedIn()) debugTeacherLogin();
-		UITestQuestionView tqv = new UITestQuestionView(frame, backend.getTest(1));
-		tqv.setVisible(true);
-		return tqv;
+		return openTestEditor(backend.getTest(1));
 	}
 	
 	public static void debugTeacherLogin() {
@@ -259,9 +272,7 @@ public class Frontend {
 		JMenu fileMenu = new JMenu("File");
 		
 		// TODO: Implement these buttons
-		JMenuItem af,ae;
-//		af = new JMenuItem("Save");
-//		fileMenu.add(af);
+		JMenuItem ae;
 		ae = new JMenuItem("Exit");
 		fileMenu.add(ae);
 		
@@ -274,7 +285,12 @@ public class Frontend {
 	
 	public static void makeEducatorComponents() {//TODO!!!!!! handle logouts, somehow completely forgotten
 		makeEditButton();
+		makeDeleteButton();
 		makeCreateButton();
+	}
+	
+	public static void deleteEducatorComponents() {
+		clearButtons();
 	}
 	
 	private static JToggleButton makeStateController(MainMenuStates associatedState, String text) {
@@ -288,16 +304,59 @@ public class Frontend {
 	private static void makeEditButton() {
 		editButton = new JButton("Edit Test");
 		list.getActionPanel().add(editButton);
-//		editButton.addActionListener(e->open);
+		editButton.addActionListener(e->{
+			if (list.getSelectionStatus()) {
+				onConfirmed(list.getSelectedRow());
+			}
+		});
 	}
 	
 	private static void makeCreateButton() {
+		if (createButton != null) return;
 		createButton = new JButton("Create Test");
 		list.getActionPanel().add(createButton);
+		createButton.addActionListener(e -> {
+			if (backend.getCurrentUser().getPermissionLevel() == PermissionLevel.STUDENT) return;
+			try {
+				UITextInput dialog = new UITextInput(frame, "New Test", "Enter a name for the test:");
+				String testName = dialog.showDialog();
+				if (testName != null) {
+				    backend.createTest(testName);
+				    populateTests();
+				}	
+			} catch (InvalidPermissionsException | InvalidTestException e1) {
+				
+				e1.printStackTrace();
+			}
+		});
+		
 	}
+	
+	private static void makeDeleteButton() {
+		if (deleteButton != null) return;
+		deleteButton = new JButton("Delete Test");
+		list.getActionPanel().add(deleteButton);
+		deleteButton.addActionListener(e -> {
+			
+		});
+	}
+	private static void clearButtons() {
+		list.getActionPanel().removeAll();
+		editButton = null;
+		createButton = null;
+		deleteButton = null;
+	}
+	
 	
 	private static void openLogin() {
 		new UILoginRegister(frame,false);
+	}
+	
+	private static void logout() {
+		backend.logout();
+		loginStatus.setText("Logged out");
+		scoresMenuButton.setEnabled(false);
+		
 	}
 	
 	private static void openRegistry() {
@@ -306,16 +365,30 @@ public class Frontend {
 	
 	
 	private static void makeLowerActionPanelButtons(JPanel container, boolean debug) {
-		JButton temp_openTestMenu = new JButton("Testing Menu");
+//		JButton temp_openTestMenu = new JButton("Testing Menu");
 		JButton openLoginButton = new JButton("Login");
 		JButton openRegButton = new JButton("Register");
+		JButton logoutButton = new JButton("Logout");
 		
-		openLoginButton.addActionListener(e -> openLogin());
+		openLoginButton.addActionListener(e -> {
+			openLogin(); 
+			openLoginButton.setVisible(!backend.isLoggedIn());
+			openRegButton.setVisible(!backend.isLoggedIn());
+			logoutButton.setVisible(backend.isLoggedIn());
+			});
 		openRegButton.addActionListener(e -> openRegistry());
+		logoutButton.addActionListener(e -> {
+			logout();
+			openLoginButton.setVisible(!backend.isLoggedIn());
+			openRegButton.setVisible(!backend.isLoggedIn());
+			logoutButton.setVisible(backend.isLoggedIn());
+		});
 		
 		
 		container.add(openLoginButton);
 		container.add(openRegButton);
+		container.add(logoutButton);
+		logoutButton.setVisible(false);
 		
 		if (debug) {
 			// debug button
@@ -331,13 +404,14 @@ public class Frontend {
 		makeLowerActionPanelButtons(container,false);
 	}
 	
-	public static void updateLoginStatus() {
+	public static void onLogin() {
 		User user = backend.getCurrentUser();
 		loginStatus.setText("Welcome, " + user.getFullName() + "!" );
 		scoresMenuButton.setEnabled(true);
 		if (user.getPermissionLevel() == PermissionLevel.EDUCATOR || user.getPermissionLevel() == PermissionLevel.EDUCATOR ) {
 			makeEducatorComponents();
 		}
+		updateAvailability();
 	}
 
 
@@ -358,6 +432,7 @@ public class Frontend {
 			}
 		default: {yield "";}
 		};
+		list.setTitle(newTitle);
 		
 		
 	}

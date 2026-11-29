@@ -37,7 +37,7 @@ public class UIQuestionPopup extends JDialog {
         super(parent, "Quiz", true);
         this.linkedTest=test;
         prepRecord();
-        setSize(450, 320);
+        setSize(450, 420);
         setLocationRelativeTo(parent);
         setLayout(new BorderLayout(10, 10));
 
@@ -231,7 +231,6 @@ public class UIQuestionPopup extends JDialog {
     		try {
 				Frontend.backend.submitTest(record);
 			} catch (InvalidPermissionsException | InvalidTestException | IncompatibleRecordException e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			}
     		dispose();

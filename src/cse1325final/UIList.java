@@ -2,21 +2,16 @@ package cse1325final;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Component;
 import java.awt.FlowLayout;
 import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 
-import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.border.LineBorder;
-import javax.swing.table.DefaultTableColumnModel;
 import javax.swing.table.DefaultTableModel;
-import javax.swing.table.TableColumnModel;
 
 public class UIList extends JPanel {
 	// like most ui prefix classes, extends a jcomponent so you can add this as a child of something else
@@ -71,10 +66,20 @@ public class UIList extends JPanel {
 		this.table.addMouseListener(mouseAdapter);
 	}
 	
+	/**
+	 * returns -1 if none are selected
+	 */
 	public int getSelectedRow() {
 		return this.table.getSelectedRow();
 	}
 	
+	/**
+	 * checks whether or not is a row selected
+	 * @return true if a row is selected; false if a row is not selected
+	 */
+	public boolean getSelectionStatus() {
+		return this.getSelectedRow() != -1;
+	}
 	
 	public UIList(String aTitle, String[] columns) {
 		this(aTitle);
@@ -166,6 +171,14 @@ public class UIList extends JPanel {
 	
 	public JPanel getActionPanel() {
 		return this.actionPanel;
+	}
+	
+	/**
+	 * passes to list's jtable
+	 */
+	public void setEnabled(boolean enabled) {
+		this.table.setEnabled(enabled);
+		
 	}
 
 }
