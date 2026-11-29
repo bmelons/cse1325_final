@@ -9,7 +9,7 @@ public class PlaceholderData {
 	public static ArrayList<Test> getTests() {
 		
 		Test test1 = new Test(0,"yoga for hobos quiz 3",0);
-		Test test2 = new Test(1, "i am sick of this", 0);
+		Test test2 = new Test(1, "i am sick of this", 3);
 		
 		test1.addQuestion(new TestQuestion("1+2 equals?", QuestionType.MULTIPLE_CHOICE, 1,new ArrayList<>(Arrays.asList("1","3","-1"))));
 		test1.addQuestion(new TestQuestion("5-3 equals?", QuestionType.NUMBER, 2));

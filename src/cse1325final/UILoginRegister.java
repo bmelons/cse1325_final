@@ -28,6 +28,7 @@ public class UILoginRegister extends JDialog {
 	private ButtonGroup permissionRadioGroup;
 	private JRadioButton educatorRadio;
 	private JRadioButton studentRadio;
+	private UIFlowPanel roleRow;
 	private UIFlowPanel namesRow;
 	private UIFlowPanel authRow;
 	private UIFlowPanel actionRow;
@@ -74,7 +75,7 @@ public class UILoginRegister extends JDialog {
 		}
 		
 		// i will find a way to make the following code less of a big wall 
-		UIFlowPanel roleRow = new UIFlowPanel();
+		roleRow = new UIFlowPanel();
 		ButtonGroup radioGroup = new ButtonGroup();
 		JRadioButton studentRadio = new JRadioButton();
 		JRadioButton eduRadio = new JRadioButton();
@@ -174,6 +175,7 @@ public class UILoginRegister extends JDialog {
 		this.isRegistry = aisRegistry;
 		this.setTitle(makeTitle(aisRegistry));
 		this.namesRow.setVisible(aisRegistry);
+		this.roleRow.setVisible(aisRegistry);
 	}
 	
 	public void register() {

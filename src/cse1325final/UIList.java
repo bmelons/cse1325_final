@@ -36,7 +36,7 @@ public class UIList extends JPanel {
 	private DefaultTableModel columnModel; // column manager
 	private JPanel actionPanel;
 	
-	public UIList(String aTitle) {
+	public UIList(String aTitle) { 
 		super();
 		this.setLayout(new BorderLayout(3,3));
 		this.setBorder(new LineBorder(Color.LIGHT_GRAY, 2));
@@ -98,6 +98,61 @@ public class UIList extends JPanel {
 			columnModel.addColumn(column);
 		}	
 	}
+	
+	public void setColumnWidth(int index, int pxWidth) {
+		this.table.getColumn(index).setPreferredWidth(pxWidth);
+	}
+	
+	public void setColumnWidths(int pxWidthArray[]) {
+		for (int index = 0; index < pxWidthArray.length; index++) {
+			int width = pxWidthArray[index];
+			this.table.getColumnModel().getColumn(index).setPreferredWidth(width);
+		}
+	}
+	
+	public void setColumnWidths(float pxWidthRatios[]) {
+		int pxWidthArray[] = columnRatioToWidth(pxWidthRatios);
+		setColumnWidths(pxWidthArray);
+		System.out.println("allegedly set widths");
+//		for (int index = 0; index < pxWidthArray.length; index++) {
+//			int width = pxWidthArray[index];
+//			System.out.println(index);
+//			this.table.getColumn(index).setPreferredWidth(width);
+//		}
+	}
+	
+	public int[] columnRatioToWidth(float ratios[]) {
+		int len = ratios.length;
+		int[] widths = new int[len];
+		int componentWidth = this.table.getSize().width;
+		
+		int total = 0;
+		for (int i = 0; i < len; i++) {
+			float unroundedWidth = ratios[i] * componentWidth;
+			int roundedWidth = (int) Math.floor(unroundedWidth);
+			widths[i] = roundedWidth;
+			total += roundedWidth;
+		}
+		// accounting for weird ratios that result in a total column width that doesnt match the component
+		int j = 0;
+		while (total < componentWidth) {
+			// if the table is narrower than its supposed to be, size a column down by a pixel until it is
+			widths[j] += 1;
+			total += 1;
+			j = (j+1)%len; // raise j and loop around if the index is higher than the length of the array
+		}
+		while (total > componentWidth) {
+			// if the table is narrower than its supposed to be, size it down until it is
+			widths[j++] -= 1;
+			total -= 1;
+			j = (j+1)%len;
+		}
+		
+		return widths;
+		
+	}
+	
+	
 	
 	public void addRow(Object[] rowData) {
 		this.columnModel.addRow(rowData);

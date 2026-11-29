@@ -18,11 +18,17 @@ public class TestQuestion {
 			: new ArrayList<>();
     }
     public TestQuestion(String question, QuestionType questionType, int answer) {
-        this.question = question;
-        this.questionType = questionType;
-        this.answer = answer;
-
-		this.options = new ArrayList<>();
+        this(question, questionType, answer, null);
+    }
+    
+    public TestQuestion(TestQuestion question) {
+    	this( // copy
+    			question.question,
+    			question.questionType,
+    			question.answer,
+    			question.options
+    			);
+    	
     }
 
     // Question
@@ -44,7 +50,7 @@ public class TestQuestion {
     }
 
     // Correct answer
-    public int getAnswer() {
+    public Integer getAnswer() {
         return answer;
     }
 
@@ -55,6 +61,14 @@ public class TestQuestion {
     // Answer options
     public ArrayList<String> getOptions() {
         return new ArrayList<>(options);
+    }
+    
+    public Integer getOptionCount() {
+    	return options.size();
+    }
+    
+    public String getOption(int i) {
+        return options.get(i);
     }
 
     public void setOptions(ArrayList<String> options) {

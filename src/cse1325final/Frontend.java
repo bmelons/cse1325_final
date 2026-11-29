@@ -22,7 +22,9 @@ public class Frontend {
 	}
 	
 	private static final String[] TEST_COLUMNS = {"Test Name","Author", "Question #"};
+	private static final float[] TEST_COLUMN_WIDTH_RATIO = {0.5f,0.3f,0.2f};
 	private static final String[] SCORE_COLUMNS = {"Test Name","Score"};
+	private static final float[] SCORE_COLUMN_WIDTH_RATIO = {0.35f,1-0.35f};
 	private static JFrame frame;
 	public static Backend backend;
 	
@@ -62,7 +64,7 @@ public class Frontend {
 		
 		// log-in buttons
 		actionPanel = new UIFlowPanel();
-		makeLowerActionPanelButtons(actionPanel);
+		makeLowerActionPanelButtons(actionPanel,false);
 		// current login status
 		loginStatus = new JLabel("Guest Account");
 		actionPanel.add(loginStatus);
@@ -77,6 +79,7 @@ public class Frontend {
 			}
 		});
 		
+		
 		frame.add(navbarPanel,BorderLayout.PAGE_START);
 		frame.add(list, BorderLayout.CENTER);
 		frame.add(actionPanel,BorderLayout.PAGE_END);
@@ -84,6 +87,7 @@ public class Frontend {
 		testsMenuButton.setSelected(true);
 		frame.setVisible(true);
 		setState(MainMenuStates.TESTS);
+
 		
 		
 	}
@@ -113,8 +117,13 @@ public class Frontend {
 		if (user == null) return;
 		switch (state) {
 		case TESTS:
-			Test selectedTest = listedTests.get(index);
-			openTest(selectedTest);
+			Test selected = listedTests.get(index);
+			boolean hasOwnership = selected.getAuthorId() == user.getID();
+			if (hasOwnership) {
+				openTestEditor(selected);
+				break;
+			}
+			openTest(selected);
 			break;
 
 		default:
@@ -124,10 +133,15 @@ public class Frontend {
 		return;
 	}
 	
+	public static void onTestEdit(int index) {
+		
+	}
+	
 	public static void populateTests() {
 		ArrayList<Test> tests = backend.getAvailableTests();
 		listedTests = tests;
 		list.setColumns(TEST_COLUMNS);
+		list.setColumnWidths(TEST_COLUMN_WIDTH_RATIO);
 		for (Test test : tests) {
 			String authorName = backend.getAuthorName(test.getAuthorId());
 			Integer questionCount = test.getQuestions().size();
@@ -147,6 +161,7 @@ public class Frontend {
 			testsTaken.add(fetchedTest);
 		}
 		list.setColumns(SCORE_COLUMNS);
+		list.setColumnWidths(SCORE_COLUMN_WIDTH_RATIO);
 		for (Test test : testsTaken) {
 			TestRecord crecord = backend.getRecord(test, user.getID());
 			double formattedScore = floor(crecord.getScore() * 10000)/100;
@@ -167,14 +182,7 @@ public class Frontend {
 	}
 
 	
-	public static UIQuestionPopup openUiTestMenu() {
-		if (!Backend.isLoggedIn()) {
-			return null;
-		}
-		UIQuestionPopup testing = new UIQuestionPopup(frame,backend.getAvailableTests().get(0));
-		testing.setVisible(true);
-		return testing;
-	}
+	// submenus
 	
 	public static UIQuestionPopup openTest(Test test) {
 		if (!Backend.isLoggedIn()) {
@@ -183,7 +191,33 @@ public class Frontend {
 		UIQuestionPopup testing = new UIQuestionPopup(frame,test);
 		testing.setVisible(true);
 		return testing;
-		
+	}
+	
+	private static UITestQuestionView openTestEditor(Test test) {
+		if (!Backend.isLoggedIn()) return null;
+		UITestQuestionView tqv = new UITestQuestionView(frame, test);
+		tqv.setVisible(true);
+		return tqv;
+	}
+	
+	//debug
+	
+	public static UIQuestionPopup openDebugTestMenu() {
+		if (!Backend.isLoggedIn()) return null;
+		UIQuestionPopup testing = new UIQuestionPopup(frame,backend.getAvailableTests().get(0));
+		testing.setVisible(true);
+		return testing;
+	}
+	
+	public static UITestQuestionView openDebugEditor() {
+		if (!Backend.isLoggedIn()) debugTeacherLogin();
+		UITestQuestionView tqv = new UITestQuestionView(frame, backend.getTest(1));
+		tqv.setVisible(true);
+		return tqv;
+	}
+	
+	public static void debugTeacherLogin() {
+		backend.login("teacher", "teacher");
 	}
 	
 	
@@ -238,8 +272,9 @@ public class Frontend {
 		return menuBar;
 	}
 	
-	public static void makeEducatorComponents() {
+	public static void makeEducatorComponents() {//TODO!!!!!! handle logouts, somehow completely forgotten
 		makeEditButton();
+		makeCreateButton();
 	}
 	
 	private static JToggleButton makeStateController(MainMenuStates associatedState, String text) {
@@ -253,6 +288,7 @@ public class Frontend {
 	private static void makeEditButton() {
 		editButton = new JButton("Edit Test");
 		list.getActionPanel().add(editButton);
+//		editButton.addActionListener(e->open);
 	}
 	
 	private static void makeCreateButton() {
@@ -269,7 +305,7 @@ public class Frontend {
 	}
 	
 	
-	private static void makeLowerActionPanelButtons(JPanel container) {
+	private static void makeLowerActionPanelButtons(JPanel container, boolean debug) {
 		JButton temp_openTestMenu = new JButton("Testing Menu");
 		JButton openLoginButton = new JButton("Login");
 		JButton openRegButton = new JButton("Register");
@@ -277,9 +313,22 @@ public class Frontend {
 		openLoginButton.addActionListener(e -> openLogin());
 		openRegButton.addActionListener(e -> openRegistry());
 		
+		
 		container.add(openLoginButton);
 		container.add(openRegButton);
 		
+		if (debug) {
+			// debug button
+			JButton debugButton = new JButton("Debug!");
+			debugButton.setToolTipText("if this is in the finished program something is wrong");
+			debugButton.addActionListener(e -> openDebugEditor());
+			container.add(debugButton);
+		}
+		
+	}
+	
+	public static void makeLowerActionPanelButtons(JPanel container) { 
+		makeLowerActionPanelButtons(container,false);
 	}
 	
 	public static void updateLoginStatus() {

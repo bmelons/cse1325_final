@@ -1,5 +1,285 @@
 package cse1325final;
 
-public class UIQuestionEdit {
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.GridBagLayout;
+import java.util.ArrayList;
 
+import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
+import javax.swing.ButtonGroup;
+import javax.swing.JButton;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JRadioButton;
+import javax.swing.JTextField;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+
+public class UIQuestionEdit extends JDialog {
+    private TestQuestion linkedQuestion;
+    private TestQuestion backupQuestion;
+
+    private JLabel questionLabel;
+    private JPanel centerPanel;
+    private CardLayout cardLayout;
+
+    // Type selection
+    private UIFlowPanel typePanel;
+    private ButtonGroup typeGroup;
+    private JRadioButton mcTypeButton;
+    private JRadioButton numTypeButton;
+
+    // Multiple choice components
+    private JPanel mcPanel;
+    private ButtonGroup buttonGroup;
+    private ArrayList<UIRadioField> fields;
+
+    // Number input components
+    private JPanel numPanel;
+    private JTextField numberField;
+
+    // Bottom navigation components
+    private JButton cancelButton;
+    private JButton confirmButton;
+
+    private UIRadioField selectedField;
+    //TODO: apply option field changes when saved
+
+    public UIQuestionEdit(JDialog parent, TestQuestion question, int index) {
+        super(parent, "", true);
+
+        this.setSize(650, 320);
+        this.setMinimumSize(getSize());
+        this.setResizable(false);
+        this.setLayout(new BorderLayout(10, 10));
+        this.fields = new ArrayList<>();
+
+        // 1. TOP: question text (using html so it wraps)
+        this.questionLabel = new JLabel("<html><body style='width: 380px'>QUESTION</body></html>");
+        this.questionLabel.setBorder(BorderFactory.createEmptyBorder(15, 15, 5, 15));
+        this.add(questionLabel, BorderLayout.NORTH);
+
+        // 2. MIDDLE: cardLayout swaps between the two question types
+        this.cardLayout = new CardLayout();
+        this.centerPanel = new JPanel(cardLayout);
+        this.centerPanel.setBorder(BorderFactory.createEmptyBorder(10, 25, 10, 25));
+
+        // Card A: Multiple Choice
+        this.mcPanel = new JPanel();
+        this.mcPanel.setLayout(new BoxLayout(mcPanel, BoxLayout.Y_AXIS));
+        this.buttonGroup = new ButtonGroup();
+
+        // Card B: Number Input
+        this.numPanel = new JPanel(new GridBagLayout());
+        this.numberField = new JTextField(10);
+        this.numPanel.add(new JLabel("Answer: "));
+        this.numPanel.add(numberField);
+
+        this.centerPanel.add(mcPanel, "MULTIPLE_CHOICE");
+        this.centerPanel.add(numPanel, "NUMBER");
+        add(this.centerPanel, BorderLayout.CENTER);
+
+        // 3. BOTTOM: Cancel | Type Selector | Save Changes
+        JPanel bottomPanel = new UIFlowPanel();
+        this.typePanel = new UIFlowPanel();
+
+        this.cancelButton = new JButton("Cancel");
+        this.cancelButton.addActionListener(e -> this.cancel());
+
+        this.typeGroup = new ButtonGroup();
+        this.mcTypeButton = makeStateController(QuestionType.MULTIPLE_CHOICE, "Multiple Choice");
+        this.numTypeButton = makeStateController(QuestionType.NUMBER, "Number Entry");
+
+        this.confirmButton = new JButton("Save Changes");
+        this.confirmButton.addActionListener(e -> this.confirm());
+
+        bottomPanel.add(cancelButton);
+        bottomPanel.add(typePanel);
+        bottomPanel.add(confirmButton);
+        add(bottomPanel, BorderLayout.SOUTH);
+
+        this.numberField.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) { onNumberChanged(); }
+            @Override
+            public void removeUpdate(DocumentEvent e) { onNumberChanged(); }
+            @Override
+            public void changedUpdate(DocumentEvent e) { onNumberChanged(); }
+        });
+
+        // initialize question state only after all UI components and listeners are ready
+        this.setLinkedQuestion(question);
+        this.setLocationRelativeTo(parent);
+    }
+
+    private void update() {
+        final TestQuestion question = this.getLinkedQuestion();
+        if (question == null) return;
+
+        this.clearQuestion();
+        this.questionLabel.setText("<html><body style='width: 380px'>" + question.getQuestion() + "</body></html>");
+
+        QuestionType currentType = question.getQuestionType();
+        this.showQuestionType(currentType);
+
+        if (currentType == QuestionType.MULTIPLE_CHOICE) {
+            this.mcTypeButton.setSelected(true);
+        } else {
+            this.numTypeButton.setSelected(true);
+        }
+
+        // Set current/default answer from the record
+        Integer savedAnswer = question.getAnswer();
+        if (currentType == QuestionType.MULTIPLE_CHOICE) {
+            if (question.getOptions() != null) {
+                for (int i = 0; i < question.getOptions().size(); i++) {
+                    String option = question.getOptions().get(i);
+                    UIRadioField radio = this.addChoice(option);
+                    if (savedAnswer != null && savedAnswer == i) {
+                        radio.setSelected(true);
+                        this.setSelectedField(radio);
+                    }
+                }
+            }
+            updateNextMC();
+        } else {
+            this.numberField.setText(savedAnswer != null ? savedAnswer.toString() : "");
+            onNumberChanged();
+        }
+
+        this.mcPanel.revalidate();
+        this.mcPanel.repaint();
+    }
+
+    public void showQuestionType(QuestionType type) {
+        if (type == QuestionType.MULTIPLE_CHOICE) {
+            cardLayout.show(centerPanel, "MULTIPLE_CHOICE");
+        } else {
+            cardLayout.show(centerPanel, "NUMBER");
+        }
+    }
+
+    private void onNumberChanged() {
+        if (this.getLinkedQuestion() == null || this.getLinkedQuestion().getQuestionType() != QuestionType.NUMBER) {
+            return;
+        }
+        String text = numberField.getText().trim();
+        try {
+            Integer.parseInt(text);
+            confirmButton.setEnabled(true);
+        } catch (NumberFormatException e) {
+            confirmButton.setEnabled(false);
+        }
+    }
+
+    private void clearQuestion() {
+        this.setSelectedField(null);
+        this.questionLabel.setText("");
+
+        this.mcPanel.removeAll();
+        this.fields.clear();
+        this.buttonGroup = new ButtonGroup();
+        this.mcPanel.revalidate();
+        this.mcPanel.repaint();
+
+        this.numberField.setText("");
+    }
+
+    private JRadioButton makeStateController(QuestionType associatedType, String text) {
+        JRadioButton button = new JRadioButton(text);
+        if (this.getLinkedQuestion() != null) {
+            button.setSelected(associatedType.equals(this.getLinkedQuestion().getQuestionType()));
+        }
+        button.addActionListener(e -> this.setType(associatedType));
+        this.typeGroup.add(button);
+        this.typePanel.add(button);
+        return button;
+    }
+
+    private UIRadioField addChoice(String opt) {
+        int index = this.buttonGroup.getButtonCount();
+        UIRadioField radio = new UIRadioField(opt, index);
+        radio.addActionListener(e -> this.setSelectedField(radio));
+        this.buttonGroup.add(radio.getButton());
+        this.mcPanel.add(radio);
+        this.fields.add(radio);
+        return radio;
+    }
+
+    public void setLinkedQuestion(TestQuestion question) {
+        this.backupQuestion = new TestQuestion(question);
+        this.linkedQuestion = question;
+        this.update();
+    }
+
+    public void setType(QuestionType type) {
+        this.getLinkedQuestion().setQuestionType(type);
+        this.showQuestionType(type);
+        this.update();
+    }
+
+    public TestQuestion getLinkedQuestion() {
+        return this.linkedQuestion;
+    }
+
+    public TestQuestion getBackup() {
+        return this.backupQuestion;
+    }
+
+    public void updateNextMC() {
+        if (this.getLinkedQuestion() == null || this.getLinkedQuestion().getQuestionType() != QuestionType.MULTIPLE_CHOICE) {
+            return;
+        }
+        if (confirmButton == null) return;
+        confirmButton.setEnabled(this.selectedField != null);
+    }
+
+    public void setSelectedField(UIRadioField field) {
+        this.selectedField = field;
+        updateNextMC();
+    }
+
+    public void restoreQuestion() {
+        TestQuestion cur = this.getLinkedQuestion();
+        TestQuestion bak = this.backupQuestion;
+        cur.setAnswer(bak.getAnswer());
+        cur.setOptions(bak.getOptions() != null ? new ArrayList<>(bak.getOptions()) : null);
+        cur.setQuestion(bak.getQuestion());
+        cur.setQuestionType(bak.getQuestionType());
+    }
+
+    public void exit() {
+        this.dispose();
+    }
+
+    public void saveFields() {
+        
+        // ArrayList<String> updatedOptions = new ArrayList<>();
+        // for (UIRadioField field : this.fields) {
+        //     updatedOptions.add(field.getText());
+        // }
+        // this.getLinkedQuestion().setOptions(updatedOptions);
+    }
+
+    public void apply() {
+        TestQuestion question = this.getLinkedQuestion();
+        if (question.getQuestionType() == QuestionType.MULTIPLE_CHOICE && selectedField != null) {
+            question.setAnswer(selectedField.getIndex());
+            saveFields();
+        } else if (question.getQuestionType() == QuestionType.NUMBER) {
+            question.setAnswer(Integer.parseInt(numberField.getText().trim()));
+        }
+    }
+
+    public void confirm() {
+        this.apply();
+        this.exit();
+    }
+
+    public void cancel() {
+        this.restoreQuestion();
+        this.exit();
+    }
 }
