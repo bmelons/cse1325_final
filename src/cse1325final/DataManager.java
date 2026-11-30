@@ -47,6 +47,16 @@ public class DataManager {
         users.add(user);
         saveUserData();
     }
+    
+    public User[] getAllStudents() {
+    	ArrayList<User> students = new ArrayList<>();
+    	for (User user : users) {
+    		if (user.getPermissionLevel() == PermissionLevel.STUDENT) {
+    			students.add(user);
+    		}
+    	}
+    	return students.toArray(new User[0]);
+    }
 
     public User getUser(String username) {
         for (User user : users) {

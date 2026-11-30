@@ -138,8 +138,8 @@ public class UIQuestionPopup extends JDialog {
             emptyAnswers.add( preset );
         }
         int userId = -1;
-        if (Frontend.backend.getCurrentUser() != null) {
-        	userId = Frontend.backend.getCurrentUser().getID();
+        if (Backend.getCurrentUser() != null) {
+        	userId = Backend.getCurrentUser().getID();
         }
         record = new TestRecord(userId, this.linkedTest.getId(), emptyAnswers, 0.0f);
     }

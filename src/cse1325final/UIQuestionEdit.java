@@ -55,6 +55,13 @@ public class UIQuestionEdit extends JDialog {
         this.setResizable(false);
         this.setLayout(new BorderLayout(10, 10));
         this.fields = new ArrayList<>();
+        this.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
+        this.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosing(java.awt.event.WindowEvent e) {
+                cancel();
+            }
+        });
 
         // 1. TOP: question text 
         this.questionField = new JTextField(20);
@@ -111,6 +118,13 @@ public class UIQuestionEdit extends JDialog {
             public void removeUpdate(DocumentEvent e) { onNumberChanged(); }
             @Override
             public void changedUpdate(DocumentEvent e) { onNumberChanged(); }
+        });
+        this.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
+        this.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosing(java.awt.event.WindowEvent e) {
+                cancel();
+            }
         });
 
         // initialize question state only after all UI components and listeners are ready
@@ -249,7 +263,10 @@ public class UIQuestionEdit extends JDialog {
             this.saveFields();
         }
         this.getLinkedQuestion().setQuestionType(type);
-        this.getLinkedQuestion().setAnswer(-1); // or 0 / null depending on your sentinel value
+        this.getLinkedQuestion().setAnswer(-1);
+        if (type == QuestionType.MULTIPLE_CHOICE && this.getLinkedQuestion().getOptionCount() == 0) {
+            this.getLinkedQuestion().addOption("");
+        }
         this.showQuestionType(type);
         this.update();
     }
@@ -290,16 +307,21 @@ public class UIQuestionEdit extends JDialog {
     
     
     public void addOption() {
-    	
-    	saveFields();
-    	getLinkedQuestion().addOption("");
-    	update();
+        if (selectedField != null) {
+            getLinkedQuestion().setAnswer(selectedField.getIndex());
+        }
+        saveFields();
+        getLinkedQuestion().addOption("");
+        update();
     }
+
     public void removeOption() {
-    	saveFields();
-    	getLinkedQuestion().popOption();
-    	update();
-    	
+        int prevSelected = (selectedField != null) ? selectedField.getIndex() : -1;
+        saveFields();
+        getLinkedQuestion().popOption();
+        int newCount = getLinkedQuestion().getOptionCount();
+        getLinkedQuestion().setAnswer(prevSelected < newCount ? prevSelected : -1);
+        update();
     }
 
     public void saveFields() {

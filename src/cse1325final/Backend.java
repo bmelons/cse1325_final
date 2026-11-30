@@ -8,7 +8,6 @@ public class Backend {
 
     // Only one user can be logged in at a time
     private static User currentUser;
-    private static Frontend frontend;
 
     // Account restrictions
     private static final int PASSWORD_MINIMUM_LENGTH = 3;
@@ -187,13 +186,13 @@ public class Backend {
     }
 
 	// Permissions
-    private void requireLogin() throws InvalidPermissionsException {
+    private static void requireLogin() throws InvalidPermissionsException {
         if (currentUser == null) {
             throw new InvalidPermissionsException();
         }
     }
 
-    private void requirePermission(PermissionLevel expected) throws InvalidPermissionsException {
+    private static void requirePermission(PermissionLevel expected) throws InvalidPermissionsException {
         requireLogin();
 
         if (currentUser.getPermissionLevel() != expected) {
@@ -202,7 +201,7 @@ public class Backend {
     }
 
 	// ID generation
-    private int generateUserID() {
+    private static int generateUserID() {
         int highestID = 0;
 
         for (User user : dataManager.getUsers()) {
@@ -214,7 +213,7 @@ public class Backend {
         return highestID + 1;
     }
 
-    private int generateTestID() {
+    private static int generateTestID() {
         int highestID = 0;
 
         for (Test test : dataManager.getTests()) {
@@ -235,7 +234,7 @@ public class Backend {
     }
     
 	// Test creation
-    public Test createTest(String name) throws InvalidPermissionsException, InvalidTestException {
+    public static Test createTest(String name) throws InvalidPermissionsException, InvalidTestException {
         requirePermission(PermissionLevel.EDUCATOR);
 
         if (name == null || name.trim().isEmpty()) {
@@ -249,7 +248,7 @@ public class Backend {
         return test;
     }
     
-    public void deleteTest(Test test) throws InvalidPermissionsException, InvalidTestException {
+    public static void deleteTest(Test test) throws InvalidPermissionsException, InvalidTestException {
         requirePermission(PermissionLevel.EDUCATOR);
 
         if (test == null) {
@@ -265,7 +264,7 @@ public class Backend {
     }
 
 	// Question management
-    public void addQuestion(int testID, TestQuestion question) throws InvalidPermissionsException, InvalidTestException {
+    public static void addQuestion(int testID, TestQuestion question) throws InvalidPermissionsException, InvalidTestException {
         requirePermission(PermissionLevel.EDUCATOR);
 
         Test test = dataManager.getTest(testID);
@@ -312,23 +311,27 @@ public class Backend {
     }
 
 	// Test retrival
-    public ArrayList<Test> getAvailableTests() {
+    public static ArrayList<Test> getAvailableTests() {
         return dataManager.getTests();
     }
+    
+    public static User[] getAllStudents() {
+    	return dataManager.getAllStudents();
+    }
 
-    public Test getTest(int testID) {
+    public static Test getTest(int testID) {
         return dataManager.getTest(testID);
     }
 
-    public Test getTest(String name) {
+    public static Test getTest(String name) {
         return dataManager.getTest(name);
     }
     
-    public boolean getOwnership(Test test) {
+    public static boolean getOwnership(Test test) {
     	return test.getAuthorId() == currentUser.getID();
     }
     
-    public TestRecord getRecord(Test test, int userID) {
+    public static TestRecord getRecord(Test test, int userID) {
     	for (TestRecord record : test.getResults()) {
     		if (record.getUserId() == userID) return record;
     	}
@@ -394,7 +397,7 @@ public class Backend {
     }
 
 	// Grading
-    public double calculateScore(TestRecord record, Test test) throws IncompatibleRecordException {
+    public static double calculateScore(TestRecord record, Test test) throws IncompatibleRecordException {
         if (record == null) {
             throw new IllegalArgumentException("Test record cannot be null.");
         }
@@ -402,7 +405,7 @@ public class Backend {
         return calculateScore(record.getAnswers(), test);
     }
 
-    public double calculateScore(ArrayList<Integer> answers, Test test) throws IncompatibleRecordException {
+    public static double calculateScore(ArrayList<Integer> answers, Test test) throws IncompatibleRecordException {
         if (test == null || answers == null) {
             throw new IllegalArgumentException("Test and answers cannot be null.");
         }
@@ -439,7 +442,7 @@ public class Backend {
     }
 
 	// retroactive grading
-    private void recalculateTestScores(Test test) {
+    private static void recalculateTestScores(Test test) {
         for (TestRecord record : test.getResults()) {
             try {
                 double newScore = calculateScore(record, test);

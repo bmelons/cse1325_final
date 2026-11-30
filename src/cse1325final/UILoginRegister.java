@@ -24,9 +24,9 @@ public class UILoginRegister extends JDialog {
 	private boolean isEduMode;
 	
 	// Permission Selection
-	private ButtonGroup permissionRadioGroup;
-	private JRadioButton educatorRadio;
-	private JRadioButton studentRadio;
+//	private ButtonGroup permissionRadioGroup;
+//	private JRadioButton educatorRadio;
+//	private JRadioButton studentRadio;
 	private UIFlowPanel roleRow;
 	private UIFlowPanel namesRow;
 	private UIFlowPanel authRow;

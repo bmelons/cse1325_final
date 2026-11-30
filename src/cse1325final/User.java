@@ -106,8 +106,6 @@ public class User implements Serializable {
     @Override
     public String toString() {
     	
-    	return this.getUsername() + " (" + this.getFullName() + ")\n" 
-    	+ getID() + "\n"
-    	+ testsTaken.toString();
+    	return this.getFullName();
     }
 }

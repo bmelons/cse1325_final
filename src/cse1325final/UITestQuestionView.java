@@ -55,10 +55,13 @@ public class UITestQuestionView extends JDialog {
 	}
 	
 	public void editSelected() {
+		if (!list.getSelectionStatus()) return;
 		int selectedIndex = list.getSelectedRow();
-		TestQuestion question = this.linkedTest.getQuestion(selectedIndex);
-		openQuestion(question,selectedIndex);
+		if (selectedIndex < 0 || selectedIndex >= linkedTest.getQuestions().size()) return;
+		TestQuestion question = this.getLinkedTest().getQuestion(selectedIndex);
+		openQuestion(question, selectedIndex);
 	}
+
 	
 	public void addQuestion() {
 		TestQuestion question = new TestQuestion("New question",QuestionType.MULTIPLE_CHOICE, 0);
@@ -67,19 +70,19 @@ public class UITestQuestionView extends JDialog {
 	}
 	
 	public void removeQuestion() {
+		if (!list.getSelectionStatus()) return;
 		int selectedIndex = list.getSelectedRow();
+		if (selectedIndex < 0 || selectedIndex >= linkedTest.getQuestions().size()) return;
 		this.getLinkedTest().removeQuestion(selectedIndex);
 		this.populateQuestions();
-		
 	}
 	
 	public void updateButtonStatus() {
+		if (editButton == null || addQButton == null || removeQButton == null) return;
 		boolean isAnySelected = list.getSelectionStatus();
-		System.out.println(isAnySelected);
 		this.editButton.setEnabled(isAnySelected);
 		this.addQButton.setEnabled(true);
 		this.removeQButton.setEnabled(isAnySelected);
-		
 	}
 	
 	// ui setup
@@ -94,13 +97,15 @@ public class UITestQuestionView extends JDialog {
 	public void populateQuestions() { //"ID","Question", "Answer", "Choice Count"
 		list.setColumns(LIST_COLUMNS);
 		int i = 0;
-		for (TestQuestion question : linkedTest.getQuestions()) {
-			String answer = "#" + question.getAnswer().toString();
+		for (TestQuestion question : this.getLinkedTest().getQuestions()) {
+			String answer = "#" + (question.getAnswer() != null ? question.getAnswer().toString() : "N/A");
 			if (question.getQuestionType() == QuestionType.MULTIPLE_CHOICE) {
-				String txt = question.getOption(question.getAnswer());
+				Integer ansIdx = question.getAnswer();
+				String txt = (ansIdx != null && ansIdx >= 0 && ansIdx < question.getOptionCount())
+						? question.getOption(ansIdx)
+						: null;
 				if (txt == null) txt = "N/A";
-				answer = "\""+txt.strip()+"\"";
-				// the string concat just adds bookending quotes
+				answer = "\"" + txt.strip() + "\"";
 			}
 			String count = question.getOptionCount().toString();
 			if (count.equals("0")) {
@@ -165,9 +170,11 @@ public class UITestQuestionView extends JDialog {
 	}
 	
 	public void setLinkedTest(Test test) {
-		this.linkedTest = test;
-		this.list.setTitle(test.getName());
-		this.populateQuestions();
+	    this.linkedTest = test;
+	    if (test != null) {
+	        this.list.setTitle(test.getName());
+	        this.populateQuestions();
+	    }
 	}
 	
 	

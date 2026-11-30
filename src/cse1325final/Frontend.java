@@ -17,7 +17,8 @@ public class Frontend {
 	
 	private enum MainMenuStates {
 		TESTS,
-		SCORES
+		SCORES,
+		EDU_GRADEBOOK,
 	}
 	
 	private static final String[] TEST_COLUMNS = {"Test Name","Author", "Question #"};
@@ -38,6 +39,7 @@ public class Frontend {
 	private static JButton editButton;
 	private static JButton createButton;
 	private static JMenuItem authButton;
+	private static JComboBox<User> studentComboBox;
 	
 	private static ArrayList<Test> listedTests;
 	private static MainMenuStates state;
@@ -45,6 +47,7 @@ public class Frontend {
 	private static ButtonGroup navTab = new ButtonGroup();
 	private static JToggleButton testsMenuButton;
 	private static JToggleButton scoresMenuButton;
+	private static JToggleButton eduGradebookButton;
 	
 	public static void main(String[] args) {
 		System.out.println("Intializing"); // makin' sure this method even runs before any real code is written, ->
@@ -60,9 +63,12 @@ public class Frontend {
 		// UI elements
 		
 		// navbar setup, state controllers are toggle buttons that 
+		
 		testsMenuButton = makeStateController(MainMenuStates.TESTS, "View Tests");
-		scoresMenuButton = makeStateController(MainMenuStates.SCORES, "Your Gradebook");
+		scoresMenuButton = makeStateController(MainMenuStates.SCORES, "Your Scores");
 		scoresMenuButton.setEnabled(false);
+		eduGradebookButton = makeStateController(MainMenuStates.EDU_GRADEBOOK, "Gradebook");
+		eduGradebookButton.setVisible(false);
 		
 		// log-in buttons
 		actionPanel = new UIFlowPanel();
@@ -85,23 +91,25 @@ public class Frontend {
 		frame.add(navbarPanel,BorderLayout.PAGE_START);
 		frame.add(list, BorderLayout.CENTER);
 		frame.add(actionPanel,BorderLayout.PAGE_END);
+		setState(MainMenuStates.TESTS);
+		
+		
 		
 		testsMenuButton.setSelected(true);
 		frame.setVisible(true);
-		setState(MainMenuStates.TESTS);
 
 		
 		
 	}
 	
 	public static void onSelected(int index) { // for single clicks
-		if (!backend.isLoggedIn()) return;
+		if (!Backend.isLoggedIn() || index < 0 || listedTests == null || index >= listedTests.size()) return;
 		switch (state) {
 		case TESTS:
 			Test selected = listedTests.get(index);
-			User user = backend.getCurrentUser();
+			User user = Backend.getCurrentUser();
 			if (user == null) return;
-			boolean hasOwnership = backend.getOwnership(selected);
+			boolean hasOwnership = Backend.getOwnership(selected);
 			if (editButton != null) {
 				editButton.setEnabled(hasOwnership);
 			}
@@ -111,7 +119,9 @@ public class Frontend {
 			break;
 
 		default:
-			editButton.setEnabled(false);
+			if (editButton != null) {
+				editButton.setEnabled(false);
+			}
 			break;
 		}
 		
@@ -119,8 +129,8 @@ public class Frontend {
 	
 	public static void onConfirmed(int index) {
 		// for double clicks/ok button
-		if (!backend.isLoggedIn()) return;
-		User user = backend.getCurrentUser();
+		if (!Backend.isLoggedIn()) return;
+		User user = Backend.getCurrentUser();
 		if (user == null) return;
 		switch (state) {
 		case TESTS:
@@ -145,7 +155,7 @@ public class Frontend {
 	 * updates ui elements based on the current user or the current LACK of user
 	 */
 	public static void updateAvailability() {
-		boolean isLoggedIn = backend.isLoggedIn();
+		boolean isLoggedIn = Backend.isLoggedIn();
 		list.setEnabled(isLoggedIn);
 		
 		
@@ -153,12 +163,12 @@ public class Frontend {
 	
 	
 	public static void populateTests() {
-		ArrayList<Test> tests = backend.getAvailableTests();
+		ArrayList<Test> tests = Backend.getAvailableTests();
 		listedTests = tests;
 		list.setColumns(TEST_COLUMNS);
 		list.setColumnWidths(TEST_COLUMN_WIDTH_RATIO);
 		for (Test test : tests) {
-			String authorName = backend.getAuthorName(test.getAuthorId());
+			String authorName = Backend.getAuthorName(test.getAuthorId());
 			Integer questionCount = test.getQuestions().size();
 			Object[] data = {test.getName(), authorName, questionCount.toString()};
 			list.addRow(data);
@@ -167,26 +177,41 @@ public class Frontend {
 	}
 	
 	public static void populateScore() {
-		if (backend.getCurrentUser() == null) return;
+		if (Backend.getCurrentUser() == null) return;
 //		System.out.println(backend.getCurrentUser().toString());
-		User user = backend.getCurrentUser();
+		User user = Backend.getCurrentUser();
+		populateScore(user);
+		
+	}
+	public static void populateScore(User user) {
+		if (user == null) {
+	        return;
+	    }
 		ArrayList<Integer> recordIds = user.getTestsTaken();
 		ArrayList<Test> testsTaken = new ArrayList<Test>();
 		for (Integer id : recordIds) {
-			Test fetchedTest = backend.getTest(id);
+			Test fetchedTest = Backend.getTest(id);
 			testsTaken.add(fetchedTest);
 		}
 		list.setColumns(SCORE_COLUMNS);
 		list.setColumnWidths(SCORE_COLUMN_WIDTH_RATIO);
 		for (Test test : testsTaken) {
-			TestRecord crecord = backend.getRecord(test, user.getID());
+			TestRecord crecord = Backend.getRecord(test, user.getID());
 			double formattedScore = floor(crecord.getScore() * 10000)/100;
 			Object[] data = {test.getName(),formattedScore};
 			list.addRow(data);
 		}
-		
-		
 	}
+	
+	public static void populateStudentComboBox() {
+		if (studentComboBox == null) return;
+		studentComboBox.removeAllItems();
+		User[] students = Backend.getAllStudents();
+		for (User student : students) {
+			studentComboBox.addItem(student);
+		}
+	}
+	
 	
 	public static double floor(double x) {
 	    int truncated = (int) x;
@@ -221,14 +246,14 @@ public class Frontend {
 	
 	public static UIQuestionPopup openDebugTestMenu() {
 		if (!Backend.isLoggedIn()) return null;
-		UIQuestionPopup testing = new UIQuestionPopup(frame,backend.getAvailableTests().get(0));
+		UIQuestionPopup testing = new UIQuestionPopup(frame,Backend.getAvailableTests().get(0));
 		testing.setVisible(true);
 		return testing;
 	}
 	
 	public static UITestQuestionView openDebugEditor() {
 		if (!Backend.isLoggedIn()) debugTeacherLogin();
-		return openTestEditor(backend.getTest(1));
+		return openTestEditor(Backend.getTest(1));
 	}
 	
 	public static void debugTeacherLogin() {
@@ -289,10 +314,13 @@ public class Frontend {
 		makeDeleteButton();
 		makeCreateButton();
 		makeAuthEditorButton();
+		makeStudentComboBox();
+		eduGradebookButton.setVisible(true);
 	}
 	
 	public static void deleteEducatorComponents() {
 		clearButtons();
+		eduGradebookButton.setVisible(false);
 	}
 	
 	private static JToggleButton makeStateController(MainMenuStates associatedState, String text) {
@@ -304,19 +332,30 @@ public class Frontend {
 	}
 	
 	private static void editAuth() {
-		String current = backend.getAuthCode();
+		String current = Backend.getAuthCode();
 		if (current == null) current = "N/A";
 		UITextInput dialog = new UITextInput(frame, "Change Authcode", "Enter the new Authcode (Currently '" + current +"'):");
 		String code = dialog.showDialog();
 		if (code == null) return;
 		try {
-			backend.setAuthCode(code);
+			Backend.setAuthCode(code);
 		} catch (IOException e) {
 
 			e.printStackTrace();
 		}
 		
 		
+	}
+	
+	private static void makeStudentComboBox() {
+		if (studentComboBox != null) return;
+		studentComboBox = new JComboBox<>();
+		studentComboBox.setVisible(false);
+		list.getActionPanel().add(studentComboBox);
+		studentComboBox.addActionListener(e -> {
+			User selected = (User) studentComboBox.getSelectedItem();
+			populateScore(selected);
+		});
 	}
 	
 	private static void makeAuthEditorButton() {
@@ -342,12 +381,12 @@ public class Frontend {
 		createButton = new JButton("Create Test");
 		list.getActionPanel().add(createButton);
 		createButton.addActionListener(e -> {
-			if (backend.getCurrentUser().getPermissionLevel() == PermissionLevel.STUDENT) return;
+			if (Backend.getCurrentUser().getPermissionLevel() == PermissionLevel.STUDENT) return;
 			try {
 				UITextInput dialog = new UITextInput(frame, "New Test", "Enter a name for the test:");
 				String testName = dialog.showDialog();
 				if (testName != null) {
-				    backend.createTest(testName);
+					Backend.createTest(testName);
 				    populateTests();
 				}	
 			} catch (InvalidPermissionsException | InvalidTestException e1) {
@@ -368,7 +407,7 @@ public class Frontend {
 			if (selectedRow < 0 || selectedRow >= listedTests.size()) return;
 			Test selected = listedTests.get(selectedRow);
 			try {
-				backend.deleteTest(selected);
+				Backend.deleteTest(selected);
 				populateTests();
 			} catch (InvalidPermissionsException | InvalidTestException e1) {
 				e1.printStackTrace();
@@ -380,7 +419,9 @@ public class Frontend {
 		editButton = null;
 		createButton = null;
 		deleteButton = null;
-		menuBar.getMenu(0).remove(authButton);
+		studentComboBox = null;
+		if (authButton != null) menuBar.getMenu(0).remove(authButton);
+		authButton = null;
 	}
 	
 	
@@ -389,10 +430,11 @@ public class Frontend {
 	}
 	
 	private static void logout() {
-		backend.logout();
+		Backend.logout();
 		loginStatus.setText("Logged out");
 		scoresMenuButton.setEnabled(false);
 		deleteEducatorComponents();
+		setState(MainMenuStates.TESTS);
 		
 	}
 	
@@ -409,16 +451,16 @@ public class Frontend {
 		
 		openLoginButton.addActionListener(e -> {
 			openLogin(); 
-			openLoginButton.setVisible(!backend.isLoggedIn());
-			openRegButton.setVisible(!backend.isLoggedIn());
-			logoutButton.setVisible(backend.isLoggedIn());
+			openLoginButton.setVisible(!Backend.isLoggedIn());
+			openRegButton.setVisible(!Backend.isLoggedIn());
+			logoutButton.setVisible(Backend.isLoggedIn());
 			});
 		openRegButton.addActionListener(e -> openRegistry());
 		logoutButton.addActionListener(e -> {
 			logout();
-			openLoginButton.setVisible(!backend.isLoggedIn());
-			openRegButton.setVisible(!backend.isLoggedIn());
-			logoutButton.setVisible(backend.isLoggedIn());
+			openLoginButton.setVisible(!Backend.isLoggedIn());
+			openRegButton.setVisible(!Backend.isLoggedIn());
+			logoutButton.setVisible(Backend.isLoggedIn());
 		});
 		
 		
@@ -442,7 +484,7 @@ public class Frontend {
 	}
 	
 	public static void onLogin() {
-		User user = backend.getCurrentUser();
+		User user = Backend.getCurrentUser();
 		loginStatus.setText("Welcome, " + user.getFullName() + "!" );
 		scoresMenuButton.setEnabled(true);
 		if (user.getPermissionLevel() == PermissionLevel.EDUCATOR || user.getPermissionLevel() == PermissionLevel.EDUCATOR ) {
@@ -457,6 +499,9 @@ public class Frontend {
 	}
 	
 	public static void setState(MainMenuStates aState) {
+		if (state != null) {
+			exitState(state);
+		}
 		state = aState;
 		String newTitle = switch (state) {
 		case TESTS: {
@@ -467,11 +512,33 @@ public class Frontend {
 			populateScore();
 			yield "Your scores";
 			}
+		case EDU_GRADEBOOK: {
+			populateStudentComboBox();
+			yield "Gradebook";
+		}
 		default: {yield "";}
 		};
+		frame.revalidate();
+		frame.repaint();
 		list.setTitle(newTitle);
-		
-		
+
+	}
+	
+	private static void exitState(MainMenuStates aState) {
+		switch (aState) {
+		case TESTS: {
+			break;
+			}
+		case SCORES: {
+			
+			break;
+			}
+		case EDU_GRADEBOOK: {
+			if (studentComboBox != null) {studentComboBox.setVisible(false);}
+			break;
+		}
+		default: {break;}
+		};
 	}
 	
 	
