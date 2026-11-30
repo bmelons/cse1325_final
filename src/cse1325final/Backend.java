@@ -107,6 +107,20 @@ public class Backend {
     public static boolean isLoggedIn() {
         return currentUser != null;
     }
+    
+    public static String getAuthCode() {
+    	try {
+			return DataFile.getAuthCode();
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+    	return null;
+    }
+    
+    public static void setAuthCode(String code) throws IOException {
+    	DataFile.setAuthCode(code);
+    }
 	
 	// Registration
     public User register(
@@ -147,7 +161,6 @@ public class Backend {
         }
 
         if (permissionLevel == PermissionLevel.EDUCATOR) {
-            requirePermission(PermissionLevel.EDUCATOR);
             authorizeEducator(authCode);
         }
 
@@ -234,6 +247,21 @@ public class Backend {
         dataManager.addTest(test);
 
         return test;
+    }
+    
+    public void deleteTest(Test test) throws InvalidPermissionsException, InvalidTestException {
+        requirePermission(PermissionLevel.EDUCATOR);
+
+        if (test == null) {
+            throw new InvalidTestException("Test not found.");
+        }
+
+        if (!getOwnership(test)) {
+            throw new InvalidPermissionsException(currentUser.getPermissionLevel(), PermissionLevel.EDUCATOR);
+        }
+
+        dataManager.removeTest(test.getId());
+        dataManager.saveTestData();
     }
 
 	// Question management

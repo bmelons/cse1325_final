@@ -4,6 +4,7 @@ import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.io.IOException;
 import java.util.ArrayList;
 
 import javax.swing.*;
@@ -24,6 +25,7 @@ public class Frontend {
 	private static final String[] SCORE_COLUMNS = {"Test Name","Score"};
 	private static final float[] SCORE_COLUMN_WIDTH_RATIO = {0.35f,1-0.35f};
 	private static JFrame frame;
+	private static JMenuBar menuBar;
 	public static Backend backend;
 	
 	private static JPanel navbarPanel = new UIFlowPanel();
@@ -35,6 +37,7 @@ public class Frontend {
 	private static JButton deleteButton;
 	private static JButton editButton;
 	private static JButton createButton;
+	private static JMenuItem authButton;
 	
 	private static ArrayList<Test> listedTests;
 	private static MainMenuStates state;
@@ -50,7 +53,7 @@ public class Frontend {
 		backend = new Backend();
 
 		frame = makeMainFrame();
-		JMenuBar menuBar = makeMenuBar();
+		menuBar = makeMenuBar();
 		frame.setJMenuBar(menuBar);
 		
 		// SETUP, probably move to a new block if we don't end up needing to keep these variables around
@@ -270,7 +273,6 @@ public class Frontend {
 		
 		JMenu fileMenu = new JMenu("File");
 		
-		// TODO: Implement these buttons
 		JMenuItem ae;
 		ae = new JMenuItem("Exit");
 		fileMenu.add(ae);
@@ -282,10 +284,11 @@ public class Frontend {
 		return menuBar;
 	}
 	
-	public static void makeEducatorComponents() {//TODO!!!!!! handle logouts, somehow completely forgotten
+	public static void makeEducatorComponents() {
 		makeEditButton();
 		makeDeleteButton();
 		makeCreateButton();
+		makeAuthEditorButton();
 	}
 	
 	public static void deleteEducatorComponents() {
@@ -298,6 +301,30 @@ public class Frontend {
 		navTab.add(button);
 		navbarPanel.add(button);
 		return button;
+	}
+	
+	private static void editAuth() {
+		String current = backend.getAuthCode();
+		if (current == null) current = "N/A";
+		UITextInput dialog = new UITextInput(frame, "Change Authcode", "Enter the new Authcode (Currently '" + current +"'):");
+		String code = dialog.showDialog();
+		if (code == null) return;
+		try {
+			backend.setAuthCode(code);
+		} catch (IOException e) {
+
+			e.printStackTrace();
+		}
+		
+		
+	}
+	
+	private static void makeAuthEditorButton() {
+		authButton = new JMenuItem("Set Authentication Code");
+		menuBar.getMenu(0).add(authButton);
+		authButton.addActionListener(e -> {
+			editAuth();
+		});
 	}
 	
 	private static void makeEditButton() {
@@ -336,7 +363,16 @@ public class Frontend {
 		deleteButton = new JButton("Delete Test");
 		list.getActionPanel().add(deleteButton);
 		deleteButton.addActionListener(e -> {
-			
+			if (!list.getSelectionStatus() || state != MainMenuStates.TESTS) return;
+			int selectedRow = list.getSelectedRow();
+			if (selectedRow < 0 || selectedRow >= listedTests.size()) return;
+			Test selected = listedTests.get(selectedRow);
+			try {
+				backend.deleteTest(selected);
+				populateTests();
+			} catch (InvalidPermissionsException | InvalidTestException e1) {
+				e1.printStackTrace();
+			}
 		});
 	}
 	private static void clearButtons() {
@@ -344,6 +380,7 @@ public class Frontend {
 		editButton = null;
 		createButton = null;
 		deleteButton = null;
+		menuBar.getMenu(0).remove(authButton);
 	}
 	
 	
@@ -355,6 +392,7 @@ public class Frontend {
 		backend.logout();
 		loginStatus.setText("Logged out");
 		scoresMenuButton.setEnabled(false);
+		deleteEducatorComponents();
 		
 	}
 	

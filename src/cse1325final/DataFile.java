@@ -50,6 +50,12 @@ public class DataFile {
 
     public static String getAuthCode() throws IOException {
         Properties properties = new Properties();
+        File file = new File("auth.txt");
+
+        if (!file.exists()) {
+            setAuthCode("1234");
+        }
+        
 
         try (FileInputStream input = new FileInputStream("auth.txt")) {
             properties.load(input);
@@ -62,5 +68,21 @@ public class DataFile {
         }
 
         return code.trim();
+    }
+    
+    public static void setAuthCode(String code) throws IOException {
+        if (code == null || code.trim().isEmpty()) {
+            throw new IllegalArgumentException("Authorization code cannot be null or empty");
+        }
+
+        Properties properties = new Properties();
+        File file = new File("auth.txt");
+
+
+        properties.setProperty("EDUCATOR_AUTH_CODE", code.trim());
+
+        try (FileOutputStream output = new FileOutputStream(file)) {
+            properties.store(output, "Authorization Configuration");
+        }
     }
 }
