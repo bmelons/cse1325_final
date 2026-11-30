@@ -9,7 +9,6 @@ NOTE: Add the file(s) you worked on and your name to this list to keep track of 
 | `Backend.java` | Andrew Gowan, Great Okunola |
 | `DataManager.java` | Andrew Gowan, Great Okunola |
 | `Frontend.java` | Andrew Gowan |
-| `GenLL.java` | Andrew Gowan, Great Okunola |
 | `QuestionType.java` | Andrew Gowan |
 | `Test.java` | Andrew Gowan, Great Okunola |
 | `TestQuestion.java` | Great Okunola |
