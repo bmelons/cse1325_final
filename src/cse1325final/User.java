@@ -1,8 +1,9 @@
 package cse1325final;
 
 import java.util.ArrayList;
+import java.io.Serializable;
 
-public class User {
+public class User implements Serializable {
     // User information
     private int id;
     private String firstName;

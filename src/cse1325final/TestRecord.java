@@ -1,8 +1,9 @@
 package cse1325final;
 
 import java.util.ArrayList;
+import java.io.Serializable;
 
-public class TestRecord {
+public class TestRecord implements Serializable {
     private int userId;
     private int testId;
     private ArrayList<Integer> answers; // can i migrate this back to a primitive array, it's a static length and works easier with null values

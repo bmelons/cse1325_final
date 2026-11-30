@@ -1,8 +1,9 @@
 package cse1325final;
 
 import java.util.ArrayList;
+import java.io.Serializable;
 
-public class TestQuestion {
+public class TestQuestion implements Serializable {
     private String question;
     private QuestionType questionType;
     private Integer answer; // the index of the right answer if multiple-choice, and numeric if numeric

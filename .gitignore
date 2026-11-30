@@ -9,3 +9,5 @@
 *.rar
 /bin/
 .settings/
+*.dat
+auth.txt

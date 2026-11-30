@@ -7,6 +7,7 @@ NOTE: Add the file(s) you worked on and your name to this list to keep track of 
 | File | Contributor(s) |
 | ---  | --- |
 | `Backend.java` | Andrew Gowan, Great Okunola |
+| `DataFile.java` | Great Okunola |
 | `DataManager.java` | Andrew Gowan, Great Okunola |
 | `Frontend.java` | Andrew Gowan |
 | `QuestionType.java` | Andrew Gowan |

@@ -1,6 +1,7 @@
 package cse1325final;
 
 import java.util.ArrayList;
+import java.io.*;
 
 public class Backend {
     private static final DataManager dataManager = new DataManager(false,false);
@@ -15,12 +16,6 @@ public class Backend {
 
     private static final int USERNAME_MINIMUM_LENGTH = 3;
     private static final int USERNAME_MAXIMUM_LENGTH = 20;
-
-    // Registration authorization codes
-	// (we can probably just read these from a file. like "auth.txt" or something)
-	// TODO! solidify data handling of authcodes
-    private static final String EDUCATOR_AUTH_CODE = "TODO_EDUCATOR";
-    private static final String ADMIN_AUTH_CODE = "TODO_ADMIN";
 
 	// Exceptions
     public static final class PasswordLengthException extends Exception {
@@ -173,8 +168,14 @@ public class Backend {
     }
 
     public void authorizeEducator(String authCode) throws InvalidAuthorizationException {
-        if (authCode == null || !ADMIN_AUTH_CODE.equals(authCode)) {
-            throw new InvalidAuthorizationException();
+        try {
+            String correctCode = DataFile.getAuthCode("EDUCATOR_AUTH_CODE");
+
+            if (!correctCode.equals(authCode)) {
+                throw new InvalidAuthorizationException();
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("Unable to load authorization codes.", e);
         }
     }
 
@@ -239,14 +240,6 @@ public class Backend {
         dataManager.addTest(test);
 
         return test;
-    }
-    
-    public void deleteTest(Test test) throws InvalidPermissionsException {
-    	
-//    	if () {
-			
-//		}
-    	
     }
 
 	// Question management

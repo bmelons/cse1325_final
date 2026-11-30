@@ -4,11 +4,6 @@ import java.util.ArrayList;
 import java.io.*;
 
 public class DataManager {
-    // File locations
-    private static final String USER_FILE = "users.txt";
-    private static final String TEST_FILE = "tests.txt";
-    
-
     // Stored data
     private ArrayList<User> users;
     private ArrayList<Test> tests;
@@ -198,34 +193,43 @@ public class DataManager {
 
 	// File importing
     private void importUsers() {
-        File file = new File(USER_FILE);
-
-        if (!file.exists()) {
-            return;
+        try {
+            users = DataFile.loadUsers();
+        } catch (IOException | ClassNotFoundException e) {
+            throw new RuntimeException("Failed to load users.", e);
         }
-
-		// TODO! import user file data
-        // (file parsing will be implemented once we
-        // establish the complete user file format)
-		// consider CSV maybe? it doesn't really have to be complex
     }
 
     private void importTests() {
-        File file = new File(TEST_FILE);
-
-        if (!file.exists()) {
-            return;
+        try {
+            tests = DataFile.loadTests();
+        } catch (IOException | ClassNotFoundException e) {
+            throw new RuntimeException("Failed to load tests.", e);
         }
-
-		// TODO!
     }
 
 	// File exporting
     public void saveUserData() {
-        // TODO! implement saving of user data
+        if (isUsingPlaceholders ){
+            return;
+        }
+
+        try {
+            DataFile.saveUsers(users);
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to save users.", e);
+        }
     }
 
     public void saveTestData() {
-        // TODO! implement saving of test data
+        if (isUsingPlaceholders) {
+            return;    
+        }
+
+        try {
+            DataFile.saveTests(tests);
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to save tests.", e);
+        }
     }
 }

@@ -1,8 +1,9 @@
 package cse1325final;
 
 import java.util.ArrayList;
+import java.io.Serializable;
 
-public class Test {
+public class Test implements Serializable {
     private int id;
     private String name;
     private ArrayList<TestQuestion> questions;
