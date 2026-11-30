@@ -103,8 +103,7 @@ public class Frontend {
 				editButton.setEnabled(hasOwnership);
 			}
 			if (deleteButton != null) {
-				editButton.setEnabled(hasOwnership || 
-						user.getPermissionLevel().equals(PermissionLevel.ADMINISTRATOR));
+				editButton.setEnabled(hasOwnership);
 			}
 			break;
 

@@ -48,18 +48,17 @@ public class DataFile {
         }
     }
 
-    // load authorization codes by key (e.g. a key of "ADMIN_AUTH_CODE")
-    public static String getAuthCode(String key) throws IOException {
+    public static String getAuthCode() throws IOException {
         Properties properties = new Properties();
 
         try (FileInputStream input = new FileInputStream("auth.txt")) {
             properties.load(input);
         }
 
-        String code = properties.getProperty(key);
+        String code = properties.getProperty("EDUCATOR_AUTH_CODE");
 
         if (code == null || code.trim().isEmpty()) {
-            throw new IOException("Missing authorization code: " + key);
+            throw new IOException("Missing authorization code for key EDUCATOR_AUTH_CODE");
         }
 
         return code.trim();

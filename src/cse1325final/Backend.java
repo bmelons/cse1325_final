@@ -146,15 +146,9 @@ public class Backend {
             throw new InvalidPermissionsException();
         }
 
-        // Only administrators can create educator accounts
         if (permissionLevel == PermissionLevel.EDUCATOR) {
-            requirePermission(PermissionLevel.ADMINISTRATOR);
+            requirePermission(PermissionLevel.EDUCATOR);
             authorizeEducator(authCode);
-        }
-
-        // Administrator accounts cannot be self-registered
-        if (permissionLevel == PermissionLevel.ADMINISTRATOR) {
-            throw new InvalidPermissionsException(PermissionLevel.ADMINISTRATOR);
         }
 
         User newUser = new User(firstName.trim(), lastName.trim(), username, password);
@@ -169,7 +163,7 @@ public class Backend {
 
     public void authorizeEducator(String authCode) throws InvalidAuthorizationException {
         try {
-            String correctCode = DataFile.getAuthCode("EDUCATOR_AUTH_CODE");
+            String correctCode = DataFile.getAuthCode();
 
             if (!correctCode.equals(authCode)) {
                 throw new InvalidAuthorizationException();
@@ -189,7 +183,7 @@ public class Backend {
     private void requirePermission(PermissionLevel expected) throws InvalidPermissionsException {
         requireLogin();
 
-        if (currentUser.getPermissionLevel() != expected && currentUser.getPermissionLevel() != PermissionLevel.ADMINISTRATOR) {
+        if (currentUser.getPermissionLevel() != expected) {
             throw new InvalidPermissionsException(currentUser.getPermissionLevel(), expected);
         }
     }
@@ -252,7 +246,7 @@ public class Backend {
             throw new InvalidTestException("Test not found.");
         }
 
-        if (test.getAuthorId() != currentUser.getID() && currentUser.getPermissionLevel() != PermissionLevel.ADMINISTRATOR) {
+        if (test.getAuthorId() != currentUser.getID()) {
             throw new InvalidPermissionsException(currentUser.getPermissionLevel(), PermissionLevel.EDUCATOR);
         }
 
@@ -275,7 +269,7 @@ public class Backend {
             throw new InvalidTestException("Test not found.");
         }
 
-        if (test.getAuthorId() != currentUser.getID() && currentUser.getPermissionLevel() != PermissionLevel.ADMINISTRATOR) {
+        if (test.getAuthorId() != currentUser.getID()) {
             throw new InvalidPermissionsException(currentUser.getPermissionLevel(), PermissionLevel.EDUCATOR);
         }
 

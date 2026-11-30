@@ -23,8 +23,8 @@ public class PlaceholderData {
 	}
 	
 	public static ArrayList<User> getUsers() {
-		User user1 = new User("admin", "admin", "admin", "admin");
-		user1.setPermissionLevel(PermissionLevel.ADMINISTRATOR);
+		// User user1 = new User("admin", "admin", "admin", "admin");
+		// user1.setPermissionLevel(PermissionLevel.ADMINISTRATOR);
 		User user2 = new User("john", "parrot", "student", "student");
 		user2.setPermissionLevel(PermissionLevel.STUDENT);
 		user2.setID(1);
@@ -36,7 +36,7 @@ public class PlaceholderData {
 		user4.setID(3);
 		
 		return new ArrayList<>(
-				Arrays.asList(user1,user2,user3,user4)
+				Arrays.asList(user2,user3,user4)
 				);
 	}
 
