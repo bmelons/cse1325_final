@@ -132,14 +132,19 @@ public class Frontend {
 		if (!Backend.isLoggedIn()) return;
 		User user = Backend.getCurrentUser();
 		if (user == null) return;
+		PermissionLevel permission = user.getPermissionLevel();
 		switch (state) {
 		case TESTS:
 			Test selected = listedTests.get(index);
 			boolean hasOwnership = selected.getAuthorId() == user.getID();
-			if (hasOwnership) {
-				openTestEditor(selected);
+			if (permission == PermissionLevel.EDUCATOR) {
+				if (hasOwnership) {
+					openTestEditor(selected);
+				}
 				break;
 			}
+			
+			
 			openTest(selected);
 			break;
 
@@ -432,10 +437,10 @@ public class Frontend {
 	private static void logout() {
 		Backend.logout();
 		loginStatus.setText("Logged out");
+		scoresMenuButton.setVisible(true);
 		scoresMenuButton.setEnabled(false);
 		deleteEducatorComponents();
 		setState(MainMenuStates.TESTS);
-		
 	}
 	
 	private static void openRegistry() {
@@ -485,10 +490,14 @@ public class Frontend {
 	
 	public static void onLogin() {
 		User user = Backend.getCurrentUser();
-		loginStatus.setText("Welcome, " + user.getFullName() + "!" );
-		scoresMenuButton.setEnabled(true);
-		if (user.getPermissionLevel() == PermissionLevel.EDUCATOR || user.getPermissionLevel() == PermissionLevel.EDUCATOR ) {
+		if (user == null) return;
+		loginStatus.setText("Welcome, " + user.getFullName() + "!");
+		if (user.getPermissionLevel() == PermissionLevel.EDUCATOR) {
+			scoresMenuButton.setVisible(false);
 			makeEducatorComponents();
+		} else {
+			scoresMenuButton.setVisible(true);
+			scoresMenuButton.setEnabled(true);
 		}
 		updateAvailability();
 	}
@@ -505,23 +514,38 @@ public class Frontend {
 		state = aState;
 		String newTitle = switch (state) {
 		case TESTS: {
+			if (editButton != null) editButton.setVisible(true);
+			if (deleteButton != null) deleteButton.setVisible(true);
+			if (createButton != null) createButton.setVisible(true);
 			populateTests();
 			yield "Available Tests";
-			}
+		}
 		case SCORES: {
+			if (editButton != null) editButton.setVisible(false);
+			if (deleteButton != null) deleteButton.setVisible(false);
+			if (createButton != null) createButton.setVisible(false);
 			populateScore();
 			yield "Your scores";
-			}
+		}
 		case EDU_GRADEBOOK: {
+			if (editButton != null) editButton.setVisible(false);
+			if (deleteButton != null) deleteButton.setVisible(false);
+			if (createButton != null) createButton.setVisible(false);
+			if (studentComboBox != null) studentComboBox.setVisible(true);
+			list.setColumns(SCORE_COLUMNS);
+			list.setColumnWidths(SCORE_COLUMN_WIDTH_RATIO);
 			populateStudentComboBox();
 			yield "Gradebook";
 		}
-		default: {yield "";}
+		default: {
+			yield "";
+		}
 		};
+		list.getActionPanel().revalidate();
+		list.getActionPanel().repaint();
 		frame.revalidate();
 		frame.repaint();
 		list.setTitle(newTitle);
-
 	}
 	
 	private static void exitState(MainMenuStates aState) {
