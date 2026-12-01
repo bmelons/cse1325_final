@@ -40,8 +40,8 @@ In the ending stages, Andrew finalised the UI and registration code and Great ha
 - [X] Create sample users
 - [X] Create sample tests
 - [X] Register sample users with sample test data
-- [X] `tests.dat` loads/stores to/from disk
-- [X] `users.dat` loads/stores to/from disk
+- [X] `tests.dat` loads/stores from/to disk
+- [X] `users.dat` loads/stores from/to disk
 - [X] Program can read from `auth.txt` to authenticate educator accounts, otherwise will fall back on a default authentication code
 
 ## Design Changes
