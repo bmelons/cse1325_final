@@ -5,7 +5,9 @@ by CSE 1325 003 - Group 7
 
 ## Team Members
 - Andrew Gowan
+- Taylor Lynch
 - Great Okunola
+- Preston Truxillo
 
 ## File Contributions
 | File | Contributor(s) |
@@ -28,6 +30,7 @@ by CSE 1325 003 - Group 7
 ## Primary Development Responsibilities
 - Andrew Gowan: frontend, user registration
 - Great Okunola: backend, data management
+- Taylor Lynch, Preston Truxillo: testing, bug reporting
 
 ## Development Record
 Development began by working on the smallest components first, including the user and test data. Minimal backend data management was also implemented to get a feel for the API design.
