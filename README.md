@@ -1,7 +1,7 @@
 NOTE: TURN THIS INTO A _***PDF***_ WHEN THE PROJECT IS DONE
 
 # Testing Software
-by CSE 1325 - Group 7
+by CSE 1325 003 - Group 7
 
 ## Team Members
 - Andrew Gowan
