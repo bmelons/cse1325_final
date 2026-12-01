@@ -15,16 +15,17 @@ Submission date: 1 December 2026
 
 ## Key Features and Core Functions
 
-| Feature | Description |
+| Feature | Name/Description |
 | --- | --- |
-| FR1 | ... |
-| FR2 | ... |
-| FR3 | ... |
-| FR4 | ... |
-| FR5 | ... |
-| FR6 | ... |
-| FR7 | ... |
-| FR8 | ... |
+| FR01 | Educator - Add test |
+| FR02 | Educator - Add Question |
+| FR03 | Educator - Display Tests |
+| FR04 | Educator - Display Questions |
+| FR05 | Educator - Enter Test Editor |
+| FR06 | Student - Take Test |
+| FR07 | Accounts - Create Educator Account |
+| FR08 | Accounts - Create Student Account |
+| FR09 | Accounts - Account Sign-in |
 
 ## Software Requirements
 
