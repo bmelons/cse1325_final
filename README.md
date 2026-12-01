@@ -103,7 +103,7 @@ Another challenge we encountered was figuring out how to store user data. Format
 To overcome this, we simply used the built-in `Serializable`. Thanks to the design of our individual components being intended to store data in the first place (users, tests, etc.), we could make them implement `Serializable` to write Java objects as binary files and read them back at runtime. This abstracted the format for us and saved us time trying to create a format, as the format was tied to our code by Java.
 
 ### Design Changes
-No significant design changes were made.
+No significant design changes were made from the first submission of our project.
 
 ## References
 [TODO] - primarily just the Swing/Java APIs
