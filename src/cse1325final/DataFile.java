@@ -16,6 +16,7 @@ public class DataFile {
     }
 
     // load users from disk
+    @SuppressWarnings("unchecked")
     public static ArrayList<User> loadUsers() throws IOException, ClassNotFoundException {
         File file = new File(USER_FILE);
 
@@ -36,6 +37,7 @@ public class DataFile {
     }
 
     // load tests from disk
+    @SuppressWarnings("unchecked")
     public static ArrayList<Test> loadTests() throws IOException, ClassNotFoundException {
         File file = new File(TEST_FILE);
 
@@ -55,7 +57,6 @@ public class DataFile {
         if (!file.exists()) {
             setAuthCode("1234");
         }
-        
 
         try (FileInputStream input = new FileInputStream("auth.txt")) {
             properties.load(input);
@@ -69,7 +70,7 @@ public class DataFile {
 
         return code.trim();
     }
-    
+
     public static void setAuthCode(String code) throws IOException {
         if (code == null || code.trim().isEmpty()) {
             throw new IllegalArgumentException("Authorization code cannot be null or empty");
@@ -77,7 +78,6 @@ public class DataFile {
 
         Properties properties = new Properties();
         File file = new File("auth.txt");
-
 
         properties.setProperty("EDUCATOR_AUTH_CODE", code.trim());
 

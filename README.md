@@ -32,6 +32,19 @@ Submission date: 1 December 2026
 [TODO]
 
 ## Installation Process/Running Instructions
+#### Downloading Source Code
+To download and run the project you will need access to Java 17 or newer's JDK, access to Git will speed up the process.
+Either download the source as a zip, or run the following command in a directory to download the source code
+```
+git clone https://github.com/bmelons/cse1325_final.git
+```
+#### Compiling and Running
+To compile and the project, enter the directory of the closed project and run:
+```
+javac -d bin -sourcepath src src/cse1325final/Frontend.java 
+java -cp bin cse1325final.Frontend
+```
+
 
 [TODO]
 

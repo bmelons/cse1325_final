@@ -14,21 +14,16 @@ public class TestQuestion implements Serializable {
         this.questionType = questionType;
         this.answer = answer;
 
-		this.options = options != null
-			? new ArrayList<>(options)
-			: new ArrayList<>();
+        this.options = options != null ? new ArrayList<>(options) : new ArrayList<>();
     }
+
     public TestQuestion(String question, QuestionType questionType, Integer answer) {
         this(question, questionType, answer, null);
     }
-    
+
     public TestQuestion(TestQuestion question) {
-        this(
-            question.question,
-            question.questionType,
-            question.answer,
-            question.options != null ? new ArrayList<>(question.options) : null
-        );
+        this(question.question, question.questionType, question.answer,
+                question.options != null ? new ArrayList<>(question.options) : null);
     }
 
     // Question
@@ -62,13 +57,14 @@ public class TestQuestion implements Serializable {
     public ArrayList<String> getOptions() {
         return new ArrayList<>(options);
     }
-    
+
     public Integer getOptionCount() {
-    	return options.size();
+        return options.size();
     }
-    
+
     public String getOption(int i) {
-    	if (getOptionCount() <= 0) return null;
+        if (getOptionCount() <= 0)
+            return null;
         return options.get(i);
     }
 
@@ -89,9 +85,9 @@ public class TestQuestion implements Serializable {
             options.remove(index);
         }
     }
-    
+
     public String popOption() {
-        return options.remove(options.size()-1);
+        return options.remove(options.size() - 1);
     }
 
     // Check submitted answer
@@ -110,9 +106,7 @@ public class TestQuestion implements Serializable {
 
         TestQuestion other = (TestQuestion) obj;
 
-        return question.equalsIgnoreCase(other.question)
-                && questionType == other.questionType
-                && answer == other.answer
+        return question.equalsIgnoreCase(other.question) && questionType == other.questionType && answer == other.answer
                 && options.equals(other.options);
     }
 }

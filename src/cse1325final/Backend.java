@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.io.*;
 
 public class Backend {
-    private static final DataManager dataManager = new DataManager(false,false);
+    private static final DataManager dataManager = new DataManager(false, false);
 
     // Only one user can be logged in at a time
     private static User currentUser;
@@ -16,21 +16,17 @@ public class Backend {
     private static final int USERNAME_MINIMUM_LENGTH = 3;
     private static final int USERNAME_MAXIMUM_LENGTH = 20;
 
-	// Exceptions
+    // Exceptions
     public static final class PasswordLengthException extends Exception {
         public PasswordLengthException() {
-            super("Password must be greater than "
-                    + PASSWORD_MINIMUM_LENGTH
-                    + " characters and less than "
+            super("Password must be greater than " + PASSWORD_MINIMUM_LENGTH + " characters and less than "
                     + PASSWORD_MAXIMUM_LENGTH + " characters.");
         }
     }
 
     public static final class UsernameLengthException extends Exception {
         public UsernameLengthException() {
-            super("Username must be greater than "
-                    + USERNAME_MINIMUM_LENGTH
-                    + " characters and less than "
+            super("Username must be greater than " + USERNAME_MINIMUM_LENGTH + " characters and less than "
                     + USERNAME_MAXIMUM_LENGTH + " characters.");
         }
     }
@@ -73,7 +69,7 @@ public class Backend {
         }
     }
 
-	// Authentication
+    // Authentication
     public boolean login(String username, String password) {
 
         User user = dataManager.getUser(username);
@@ -106,40 +102,32 @@ public class Backend {
     public static boolean isLoggedIn() {
         return currentUser != null;
     }
-    
+
     public static String getAuthCode() {
-    	try {
-			return DataFile.getAuthCode();
-		} catch (IOException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-    	return null;
+        try {
+            return DataFile.getAuthCode();
+        } catch (IOException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
+        return null;
     }
-    
+
     public static void setAuthCode(String code) throws IOException {
-    	DataFile.setAuthCode(code);
+        DataFile.setAuthCode(code);
     }
-	
-	// Registration
-    public User register(
-            String username,
-            String password,
-            String firstName,
-            String lastName,
-            PermissionLevel permissionLevel,
-            String authCode)
-            throws PasswordLengthException,
-                   UsernameLengthException,
-                   InvalidPermissionsException,
-                   InvalidAuthorizationException,
-                   DuplicateUsernameException
-	{
-        if (username == null || username.length() <= USERNAME_MINIMUM_LENGTH || username.length() >= USERNAME_MAXIMUM_LENGTH) {
+
+    // Registration
+    public User register(String username, String password, String firstName, String lastName,
+            PermissionLevel permissionLevel, String authCode) throws PasswordLengthException, UsernameLengthException,
+            InvalidPermissionsException, InvalidAuthorizationException, DuplicateUsernameException {
+        if (username == null || username.length() <= USERNAME_MINIMUM_LENGTH
+                || username.length() >= USERNAME_MAXIMUM_LENGTH) {
             throw new UsernameLengthException();
         }
 
-        if (password == null || password.length() <= PASSWORD_MINIMUM_LENGTH || password.length() >= PASSWORD_MAXIMUM_LENGTH) {
+        if (password == null || password.length() <= PASSWORD_MINIMUM_LENGTH
+                || password.length() >= PASSWORD_MAXIMUM_LENGTH) {
             throw new PasswordLengthException();
         }
 
@@ -185,7 +173,7 @@ public class Backend {
         }
     }
 
-	// Permissions
+    // Permissions
     private static void requireLogin() throws InvalidPermissionsException {
         if (currentUser == null) {
             throw new InvalidPermissionsException();
@@ -200,7 +188,7 @@ public class Backend {
         }
     }
 
-	// ID generation
+    // ID generation
     private static int generateUserID() {
         int highestID = 0;
 
@@ -224,16 +212,16 @@ public class Backend {
 
         return highestID + 1;
     }
-	
+
     public static String getAuthorName(int authorID) {
-    	User user = dataManager.getUser(authorID);
-    	if (user == null) {
-    		return "Unknown User";
-    	}
-    	return user.getFullName();
+        User user = dataManager.getUser(authorID);
+        if (user == null) {
+            return "Unknown User";
+        }
+        return user.getFullName();
     }
-    
-	// Test creation
+
+    // Test creation
     public static Test createTest(String name) throws InvalidPermissionsException, InvalidTestException {
         requirePermission(PermissionLevel.EDUCATOR);
 
@@ -247,7 +235,7 @@ public class Backend {
 
         return test;
     }
-    
+
     public static void deleteTest(Test test) throws InvalidPermissionsException, InvalidTestException {
         requirePermission(PermissionLevel.EDUCATOR);
 
@@ -263,8 +251,9 @@ public class Backend {
         dataManager.saveTestData();
     }
 
-	// Question management
-    public static void addQuestion(int testID, TestQuestion question) throws InvalidPermissionsException, InvalidTestException {
+    // Question management
+    public static void addQuestion(int testID, TestQuestion question)
+            throws InvalidPermissionsException, InvalidTestException {
         requirePermission(PermissionLevel.EDUCATOR);
 
         Test test = dataManager.getTest(testID);
@@ -310,13 +299,13 @@ public class Backend {
         dataManager.saveTestData();
     }
 
-	// Test retrival
+    // Test retrival
     public static ArrayList<Test> getAvailableTests() {
         return dataManager.getTests();
     }
-    
+
     public static User[] getAllStudents() {
-    	return dataManager.getAllStudents();
+        return dataManager.getAllStudents();
     }
 
     public static Test getTest(int testID) {
@@ -326,24 +315,22 @@ public class Backend {
     public static Test getTest(String name) {
         return dataManager.getTest(name);
     }
-    
+
     public static boolean getOwnership(Test test) {
-    	return test.getAuthorId() == currentUser.getID();
+        return test.getAuthorId() == currentUser.getID();
     }
-    
+
     public static TestRecord getRecord(Test test, int userID) {
-    	for (TestRecord record : test.getResults()) {
-    		if (record.getUserId() == userID) return record;
-    	}
-    	return null;
+        for (TestRecord record : test.getResults()) {
+            if (record.getUserId() == userID)
+                return record;
+        }
+        return null;
     }
-	
-	// Test submission
+
+    // Test submission
     public TestRecord submitTest(int testID, ArrayList<Integer> answers)
-            throws InvalidPermissionsException,
-                   InvalidTestException,
-                   IncompatibleRecordException
-	{
+            throws InvalidPermissionsException, InvalidTestException, IncompatibleRecordException {
         requirePermission(PermissionLevel.STUDENT);
 
         Test test = dataManager.getTest(testID);
@@ -358,23 +345,15 @@ public class Backend {
 
         double score = calculateScore(answers, test);
 
-        TestRecord record = new TestRecord(
-            currentUser.getID(),
-            testID,
-            answers,
-            score
-        );
+        TestRecord record = new TestRecord(currentUser.getID(), testID, answers, score);
 
         dataManager.addTestRecord(record);
-       
 
         return record;
     }
+
     public void submitTest(TestRecord record)
-            throws InvalidPermissionsException,
-                   InvalidTestException,
-                   IncompatibleRecordException
-	{
+            throws InvalidPermissionsException, InvalidTestException, IncompatibleRecordException {
         requirePermission(PermissionLevel.STUDENT);
 
         Test test = dataManager.getTest(record.getTestId());
@@ -396,7 +375,7 @@ public class Backend {
         return;
     }
 
-	// Grading
+    // Grading
     public static double calculateScore(TestRecord record, Test test) throws IncompatibleRecordException {
         if (record == null) {
             throw new IllegalArgumentException("Test record cannot be null.");
@@ -430,7 +409,7 @@ public class Backend {
         return (double) correctAnswers / questions.size();
     }
 
-	// Test results
+    // Test results
     public ArrayList<TestRecord> getCompletedTests() throws InvalidPermissionsException {
         requireLogin();
 
@@ -441,7 +420,7 @@ public class Backend {
         throw new InvalidPermissionsException(currentUser.getPermissionLevel(), PermissionLevel.STUDENT);
     }
 
-	// retroactive grading
+    // retroactive grading
     private static void recalculateTestScores(Test test) {
         for (TestRecord record : test.getResults()) {
             try {
@@ -453,6 +432,5 @@ public class Backend {
             }
         }
     }
-    
 
 }

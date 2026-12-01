@@ -79,11 +79,19 @@ public class UITextInput extends JDialog {
         // Disable Confirm if input is empty or whitespace-only
         this.inputField.getDocument().addDocumentListener(new DocumentListener() {
             @Override
-            public void insertUpdate(DocumentEvent e) { onTextChanged(); }
+            public void insertUpdate(DocumentEvent e) {
+                onTextChanged();
+            }
+
             @Override
-            public void removeUpdate(DocumentEvent e) { onTextChanged(); }
+            public void removeUpdate(DocumentEvent e) {
+                onTextChanged();
+            }
+
             @Override
-            public void changedUpdate(DocumentEvent e) { onTextChanged(); }
+            public void changedUpdate(DocumentEvent e) {
+                onTextChanged();
+            }
         });
 
         this.onTextChanged();
@@ -97,7 +105,8 @@ public class UITextInput extends JDialog {
 
     public void confirm() {
         String text = this.inputField.getText().trim();
-        if (text.isEmpty()) return;
+        if (text.isEmpty())
+            return;
         this.result = text;
         this.dispose();
     }
@@ -109,6 +118,7 @@ public class UITextInput extends JDialog {
 
     /**
      * opens and awaits input
+     * 
      * @return The input string, null if canceled/closed
      */
     public String showDialog() {

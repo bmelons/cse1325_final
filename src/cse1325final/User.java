@@ -85,7 +85,7 @@ public class User implements Serializable {
 
     // Test history
     public ArrayList<Integer> getTestsTaken() {
-		// new ArrayList to prevent accidental modification of the existing one
+        // new ArrayList to prevent accidental modification of the existing one
         return new ArrayList<>(testsTaken);
     }
 
@@ -102,10 +102,10 @@ public class User implements Serializable {
     public boolean hasTakenTest(int testID) {
         return testsTaken.contains(testID);
     }
-    
+
     @Override
     public String toString() {
-    	
-    	return this.getFullName();
+
+        return this.getFullName();
     }
 }

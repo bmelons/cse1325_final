@@ -28,14 +28,14 @@ public class UIQuestionPopup extends JDialog {
     private JButton prevButton;
     private JLabel progressLabel;
     private JButton nextButton;
-    
+
     private TestRecord record;
     private Test linkedTest;
     private int currentIndex;
 
-    public UIQuestionPopup(JFrame parent,Test test) {
+    public UIQuestionPopup(JFrame parent, Test test) {
         super(parent, "Quiz", true);
-        this.linkedTest=test;
+        this.linkedTest = test;
         prepRecord();
         setSize(450, 420);
         setLocationRelativeTo(parent);
@@ -55,7 +55,6 @@ public class UIQuestionPopup extends JDialog {
         mcPanel = new JPanel();
         mcPanel.setLayout(new BoxLayout(mcPanel, BoxLayout.Y_AXIS));
         buttonGroup = new ButtonGroup();
-        
 
         // card B: Number Input (GridBagLayout centers it nicely)
         numPanel = new JPanel(new GridBagLayout());
@@ -80,32 +79,40 @@ public class UIQuestionPopup extends JDialog {
         bottomPanel.add(nextButton, BorderLayout.EAST);
         add(bottomPanel, BorderLayout.SOUTH);
         setLocationRelativeTo(parent);
-        
+
         prevButton.addActionListener(button -> this.previous());
         nextButton.addActionListener(button -> this.next());
-        
+
         numberField.getDocument().addDocumentListener(new DocumentListener() {
             @Override
-            public void insertUpdate(DocumentEvent e) { onNumberChanged(); }
+            public void insertUpdate(DocumentEvent e) {
+                onNumberChanged();
+            }
+
             @Override
-            public void removeUpdate(DocumentEvent e) { onNumberChanged(); }
+            public void removeUpdate(DocumentEvent e) {
+                onNumberChanged();
+            }
+
             @Override
-            public void changedUpdate(DocumentEvent e) { onNumberChanged(); }
+            public void changedUpdate(DocumentEvent e) {
+                onNumberChanged();
+            }
         });
-        
+
         this.setIndex(0);
     }
-    
+
     private void update(int qIndex) {
-    	this.clearQuestion();
-    	TestQuestion question = fetchQuestion(qIndex);
-    	questionLabel.setText("<html><body style='width: 380px'>" + question.getQuestion() + "</body></html>");
-    	progressLabel.setText("Question: " + (qIndex+1) + " of " + this.linkedTest.getQuestionCount() );
-    	
-    	showQuestionType(question.getQuestionType());
-    	
-    	// set as the current/default answer from the record
-    	Integer savedAnswer = record.getAnswers().get(qIndex);
+        this.clearQuestion();
+        TestQuestion question = fetchQuestion(qIndex);
+        questionLabel.setText("<html><body style='width: 380px'>" + question.getQuestion() + "</body></html>");
+        progressLabel.setText("Question: " + (qIndex + 1) + " of " + this.linkedTest.getQuestionCount());
+
+        showQuestionType(question.getQuestionType());
+
+        // set as the current/default answer from the record
+        Integer savedAnswer = record.getAnswers().get(qIndex);
 
         if (question.getQuestionType() == QuestionType.MULTIPLE_CHOICE) {
             if (question.getOptions() != null) {
@@ -121,31 +128,31 @@ public class UIQuestionPopup extends JDialog {
             // Load saved number answer (avoid triggering save logic while populating)
             numberField.setText(savedAnswer != null ? savedAnswer.toString() : "");
         }
-        
+
         mcPanel.revalidate();
         mcPanel.repaint();
-    	updateNavButtons();
-    	
+        updateNavButtons();
+
     }
-    
+
     private void prepRecord() {
         ArrayList<Integer> emptyAnswers = new ArrayList<>();
         ArrayList<TestQuestion> questions = this.linkedTest.getQuestions();
         for (int i = 0; i < this.linkedTest.getQuestionCount(); i++) {
             // use -1 for mc so none are selected
-        	// use 0 for numeric because -1 is a weird number to start at
-        	int preset = questions.get(i).getQuestionType() == QuestionType.MULTIPLE_CHOICE ? -1 : 0;
-            emptyAnswers.add( preset );
+            // use 0 for numeric because -1 is a weird number to start at
+            int preset = questions.get(i).getQuestionType() == QuestionType.MULTIPLE_CHOICE ? -1 : 0;
+            emptyAnswers.add(preset);
         }
         int userId = -1;
         if (Backend.getCurrentUser() != null) {
-        	userId = Backend.getCurrentUser().getID();
+            userId = Backend.getCurrentUser().getID();
         }
         record = new TestRecord(userId, this.linkedTest.getId(), emptyAnswers, 0.0f);
     }
-    
+
     public void updateNavButtons() {
-    	prevButton.setEnabled(this.currentIndex > 0);
+        prevButton.setEnabled(this.currentIndex > 0);
         nextButton.setText(this.currentIndex >= this.linkedTest.getQuestionCount() - 1 ? "Submit" : "Next");
 
         TestQuestion currentQ = fetchQuestion(this.currentIndex);
@@ -156,23 +163,23 @@ public class UIQuestionPopup extends JDialog {
             validateNumberInput();
         }
     }
-    
+
     private TestQuestion fetchQuestion(int index) {
-    	return this.linkedTest.getQuestion(index);
+        return this.linkedTest.getQuestion(index);
     }
-    
+
     private JRadioButton addChoice(String opt, int qIndex) {
         int index = buttonGroup.getButtonCount();
         JRadioButton rb = new JRadioButton(opt);
         rb.addActionListener(e -> {
             record.setAnswer(qIndex, index);
-            updateNavButtons(); 
+            updateNavButtons();
         });
         buttonGroup.add(rb);
         mcPanel.add(rb);
         return rb;
     }
-    
+
     private void onNumberChanged() {
         // Only validate/save if we are actually viewing a NUMBER question
         if (fetchQuestion(this.currentIndex).getQuestionType() != QuestionType.NUMBER) {
@@ -201,7 +208,7 @@ public class UIQuestionPopup extends JDialog {
             nextButton.setEnabled(false);
         }
     }
-    
+
     private void clearQuestion() {
         // clear the question text
         questionLabel.setText("");
@@ -225,28 +232,28 @@ public class UIQuestionPopup extends JDialog {
             cardLayout.show(centerPanel, "NUMBER");
         }
     }
-    
+
     public void next() {
-    	if (this.currentIndex >= this.linkedTest.getQuestionCount()-1) {
-    		try {
-				Frontend.backend.submitTest(record);
-			} catch (InvalidPermissionsException | InvalidTestException | IncompatibleRecordException e) {
-				e.printStackTrace();
-			}
-    		dispose();
-    		return;
-    	}
-    	setIndex(this.currentIndex + 1);
+        if (this.currentIndex >= this.linkedTest.getQuestionCount() - 1) {
+            try {
+                Frontend.backend.submitTest(record);
+            } catch (InvalidPermissionsException | InvalidTestException | IncompatibleRecordException e) {
+                e.printStackTrace();
+            }
+            dispose();
+            return;
+        }
+        setIndex(this.currentIndex + 1);
     }
-    
+
     public void previous() {
         if (this.currentIndex > 0) {
             setIndex(this.currentIndex - 1);
         }
     }
-    
+
     public void setIndex(int aIndex) {
-    	this.currentIndex = aIndex;
-    	update(aIndex);
+        this.currentIndex = aIndex;
+        update(aIndex);
     }
 }

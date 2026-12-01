@@ -42,9 +42,7 @@ public class Test implements Serializable {
     }
 
     public void setQuestions(ArrayList<TestQuestion> questions) {
-        this.questions = questions != null
-                ? new ArrayList<>(questions)
-                : new ArrayList<>();
+        this.questions = questions != null ? new ArrayList<>(questions) : new ArrayList<>();
     }
 
     public void addQuestion(TestQuestion question) {
@@ -77,9 +75,7 @@ public class Test implements Serializable {
     }
 
     public void setResults(ArrayList<TestRecord> results) {
-        this.results = results != null
-                ? new ArrayList<>(results)
-                : new ArrayList<>();
+        this.results = results != null ? new ArrayList<>(results) : new ArrayList<>();
     }
 
     public void addResult(TestRecord record) {

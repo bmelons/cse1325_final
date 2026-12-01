@@ -17,28 +17,25 @@ public class DataManager {
         importTests();
         this.isUsingPlaceholders = false;
     }
-    
- 
-    public DataManager(boolean usePlaceholderTestData,boolean usePlaceholderUserData) {
-    	this.isUsingPlaceholders = usePlaceholderTestData || usePlaceholderUserData;
-    	if (usePlaceholderTestData) {
-    		tests = PlaceholderData.getTests();
-    	}
-    	else {
-    		tests = new ArrayList<>();
-    		importTests();
-		}
-    	
-    	if (usePlaceholderUserData) {
-    		users = PlaceholderData.getUsers();
-    	}
-    	else {
-    		users = new ArrayList<>();
-    		importUsers();
-		}  
+
+    public DataManager(boolean usePlaceholderTestData, boolean usePlaceholderUserData) {
+        this.isUsingPlaceholders = usePlaceholderTestData || usePlaceholderUserData;
+        if (usePlaceholderTestData) {
+            tests = PlaceholderData.getTests();
+        } else {
+            tests = new ArrayList<>();
+            importTests();
+        }
+
+        if (usePlaceholderUserData) {
+            users = PlaceholderData.getUsers();
+        } else {
+            users = new ArrayList<>();
+            importUsers();
+        }
     }
-	
-	// User management
+
+    // User management
     public void addUser(User user) {
         if (user == null || getUser(user.getUsername()) != null) {
             return;
@@ -47,15 +44,15 @@ public class DataManager {
         users.add(user);
         saveUserData();
     }
-    
+
     public User[] getAllStudents() {
-    	ArrayList<User> students = new ArrayList<>();
-    	for (User user : users) {
-    		if (user.getPermissionLevel() == PermissionLevel.STUDENT) {
-    			students.add(user);
-    		}
-    	}
-    	return students.toArray(new User[0]);
+        ArrayList<User> students = new ArrayList<>();
+        for (User user : users) {
+            if (user.getPermissionLevel() == PermissionLevel.STUDENT) {
+                students.add(user);
+            }
+        }
+        return students.toArray(new User[0]);
     }
 
     public User getUser(String username) {
@@ -96,7 +93,6 @@ public class DataManager {
             test.setResults(results);
         }
 
-        
         saveUserData();
         saveTestData();
 
@@ -107,7 +103,7 @@ public class DataManager {
         return new ArrayList<>(users);
     }
 
-	// Test management
+    // Test management
     public void addTest(Test test) {
         if (test == null || getTest(test.getId()) != null) {
             return;
@@ -161,7 +157,7 @@ public class DataManager {
         return new ArrayList<>(tests);
     }
 
-	// Test record management
+    // Test record management
     public void addTestRecord(TestRecord record) {
         if (record == null) {
             return;
@@ -201,7 +197,7 @@ public class DataManager {
         return completed;
     }
 
-	// File importing
+    // File importing
     private void importUsers() {
         try {
             users = DataFile.loadUsers();
@@ -218,9 +214,9 @@ public class DataManager {
         }
     }
 
-	// File exporting
+    // File exporting
     public void saveUserData() {
-        if (isUsingPlaceholders ){
+        if (isUsingPlaceholders) {
             return;
         }
 
@@ -233,7 +229,7 @@ public class DataManager {
 
     public void saveTestData() {
         if (isUsingPlaceholders) {
-            return;    
+            return;
         }
 
         try {

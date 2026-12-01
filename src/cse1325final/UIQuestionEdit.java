@@ -63,12 +63,10 @@ public class UIQuestionEdit extends JDialog {
             }
         });
 
-        // 1. TOP: question text 
+        // 1. TOP: question text
         this.questionField = new JTextField(20);
-        this.questionField.setBorder(BorderFactory.createCompoundBorder(
-        	    BorderFactory.createEmptyBorder(15, 15, 5, 15),
-        	    this.questionField.getBorder()
-        	));
+        this.questionField.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createEmptyBorder(15, 15, 5, 15),
+                this.questionField.getBorder()));
         this.add(questionField, BorderLayout.NORTH);
 
         // 2. MIDDLE: cardLayout swaps between the two question types
@@ -113,11 +111,19 @@ public class UIQuestionEdit extends JDialog {
 
         this.numberField.getDocument().addDocumentListener(new DocumentListener() {
             @Override
-            public void insertUpdate(DocumentEvent e) { onNumberChanged(); }
+            public void insertUpdate(DocumentEvent e) {
+                onNumberChanged();
+            }
+
             @Override
-            public void removeUpdate(DocumentEvent e) { onNumberChanged(); }
+            public void removeUpdate(DocumentEvent e) {
+                onNumberChanged();
+            }
+
             @Override
-            public void changedUpdate(DocumentEvent e) { onNumberChanged(); }
+            public void changedUpdate(DocumentEvent e) {
+                onNumberChanged();
+            }
         });
         this.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
         this.addWindowListener(new java.awt.event.WindowAdapter() {
@@ -127,14 +133,16 @@ public class UIQuestionEdit extends JDialog {
             }
         });
 
-        // initialize question state only after all UI components and listeners are ready
+        // initialize question state only after all UI components and listeners are
+        // ready
         this.setLinkedQuestion(question);
         this.setLocationRelativeTo(parent);
     }
 
     private void update() {
         final TestQuestion question = this.getLinkedQuestion();
-        if (question == null) return;
+        if (question == null)
+            return;
 
         this.clearQuestion();
         this.questionField.setText(question.getQuestion());
@@ -171,10 +179,10 @@ public class UIQuestionEdit extends JDialog {
         this.mcPanel.revalidate();
         this.mcPanel.repaint();
     }
-    
+
     private void updateMCControls() {
-    	this.mcControls.getComponent(0).setEnabled( this.getLinkedQuestion().getOptionCount() < 4 );
-    	this.mcControls.getComponent(1).setEnabled(this.getLinkedQuestion().getOptionCount() > 1);
+        this.mcControls.getComponent(0).setEnabled(this.getLinkedQuestion().getOptionCount() < 4);
+        this.mcControls.getComponent(1).setEnabled(this.getLinkedQuestion().getOptionCount() > 1);
     }
 
     public void showQuestionType(QuestionType type) {
@@ -211,21 +219,22 @@ public class UIQuestionEdit extends JDialog {
 
         this.numberField.setText("");
     }
-    
+
     /**
      * makes a panel with add and remove buttons for multiple choice questions
+     * 
      * @return
      */
     private void makeMCQuestionControls() {
-    	UIFlowPanel panel = new UIFlowPanel();
-    	JButton add = new JButton("Add");
-    	JButton remove = new JButton("Remove");
-    	add.addActionListener(e -> addOption());
-    	remove.addActionListener(e -> removeOption());
-    	
-    	panel.add(add);
-    	panel.add(remove);
-    	this.mcControls = panel;
+        UIFlowPanel panel = new UIFlowPanel();
+        JButton add = new JButton("Add");
+        JButton remove = new JButton("Remove");
+        add.addActionListener(e -> addOption());
+        remove.addActionListener(e -> removeOption());
+
+        panel.add(add);
+        panel.add(remove);
+        this.mcControls = panel;
     }
 
     private JRadioButton makeStateController(QuestionType associatedType, String text) {
@@ -233,7 +242,7 @@ public class UIQuestionEdit extends JDialog {
         if (this.getLinkedQuestion() != null) {
             button.setSelected(associatedType.equals(this.getLinkedQuestion().getQuestionType()));
         }
-        
+
         button.addActionListener(e -> this.setType(associatedType));
         this.typeGroup.add(button);
         this.typePanel.add(button);
@@ -257,7 +266,8 @@ public class UIQuestionEdit extends JDialog {
     }
 
     public void setType(QuestionType type) {
-        if (this.getLinkedQuestion().getQuestionType() == type) return;
+        if (this.getLinkedQuestion().getQuestionType() == type)
+            return;
         this.getLinkedQuestion().setQuestion(this.questionField.getText());
         if (this.getLinkedQuestion().getQuestionType() == QuestionType.MULTIPLE_CHOICE) {
             this.saveFields();
@@ -280,10 +290,12 @@ public class UIQuestionEdit extends JDialog {
     }
 
     public void updateNextMC() {
-        if (this.getLinkedQuestion() == null || this.getLinkedQuestion().getQuestionType() != QuestionType.MULTIPLE_CHOICE) {
+        if (this.getLinkedQuestion() == null
+                || this.getLinkedQuestion().getQuestionType() != QuestionType.MULTIPLE_CHOICE) {
             return;
         }
-        if (confirmButton == null) return;
+        if (confirmButton == null)
+            return;
         confirmButton.setEnabled(this.selectedField != null);
     }
 
@@ -304,8 +316,7 @@ public class UIQuestionEdit extends JDialog {
     public void exit() {
         this.dispose();
     }
-    
-    
+
     public void addOption() {
         if (selectedField != null) {
             getLinkedQuestion().setAnswer(selectedField.getIndex());
@@ -325,13 +336,13 @@ public class UIQuestionEdit extends JDialog {
     }
 
     public void saveFields() {
-        
-         ArrayList<String> updatedOptions = new ArrayList<>();
-         for (UIRadioField field : this.fields) {
-             updatedOptions.add(field.getText());
-         }
-         this.getLinkedQuestion().setOptions(updatedOptions);
-         this.getLinkedQuestion().setQuestion(questionField.getText());
+
+        ArrayList<String> updatedOptions = new ArrayList<>();
+        for (UIRadioField field : this.fields) {
+            updatedOptions.add(field.getText());
+        }
+        this.getLinkedQuestion().setOptions(updatedOptions);
+        this.getLinkedQuestion().setQuestion(questionField.getText());
     }
 
     public void apply() {
@@ -340,7 +351,7 @@ public class UIQuestionEdit extends JDialog {
             question.setAnswer(selectedField.getIndex());
             saveFields();
         } else if (question.getQuestionType() == QuestionType.NUMBER) {
-        	question.setQuestion(this.questionField.getText());
+            question.setQuestion(this.questionField.getText());
             question.setAnswer(Integer.parseInt(numberField.getText().trim()));
         }
     }
