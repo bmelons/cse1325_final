@@ -3,13 +3,67 @@ NOTE: TURN THIS INTO A _***PDF***_ WHEN THE PROJECT IS DONE
 # Testing Software
 by CSE 1325 003 - Group 7
 
-## Team Members
+Submission date: 1 December 2026
+
+### Team Members
 - Andrew Gowan
 - Taylor Lynch
 - Great Okunola
 - Preston Truxillo
 
-## File Contributions
+## Project Overview
+
+## Key Features and Core Functions
+
+| Feature | Description |
+| --- | --- |
+| FR1 | ... |
+| FR2 | ... |
+| FR3 | ... |
+| FR4 | ... |
+| FR5 | ... |
+| FR6 | ... |
+| FR7 | ... |
+| FR8 | ... |
+
+## Software Requirements
+
+[TODO]
+
+## Installation Process/Running Instructions
+
+[TODO]
+
+## Usage Guide
+
+[TODO]
+
+## UML Diagram
+The UML diagram included in this project is `Group7_FinalUML.pdf`
+
+[TODO]
+
+## Testing Checklist
+A check next to the description indicates that the test passed.
+
+[TODO]
+
+- [X] Create sample users
+- [X] Create sample tests
+- [X] Register sample users with sample test data
+- [X] `tests.dat` loads/stores from/to disk
+- [X] `users.dat` loads/stores from/to disk
+- [X] Program can read from `auth.txt` to authenticate educator accounts, otherwise will fall back on a default authentication code
+
+
+## Known Issues/Software Limitations
+No software limitations found.
+
+## Potential Future Enhancements
+[TODO]
+
+## Credits, File Contributions, and Development Log
+### Invididual File Contributions
 | File | Contributor(s) |
 | ---  | --- |
 | `Backend.java` | Andrew Gowan, Great Okunola |
@@ -27,19 +81,19 @@ by CSE 1325 003 - Group 7
 | `UITestQuestionView.java` | Andrew Gowan |
 | `User.java`   | Great Okunola |
 
-## Primary Development Responsibilities
+### Primary Development Responsibilities
 - Andrew Gowan: frontend, user registration
 - Great Okunola: backend, data management
 - Taylor Lynch, Preston Truxillo: testing, bug reporting
 
-## Development Record
+### Development Record
 Development began by working on the smallest components first, including the user and test data. Minimal backend data management was also implemented to get a feel for the API design.
 
 Afterwards, development split here: Andrew worked on frontend code, while Great worked further on data management backend code. Placeholder user data was used here as the storing of user data was not complete yet.
 
 In the ending stages, Andrew finalised the UI and registration code and Great handled the file load/stores for test and registration data. Educator account authentication was also completed.
 
-## Challenges and Lessons
+### Challenges and Lessons
 A challenge we ran into involved figuring out how best to store data, especially for iteration purposes. At first we planned to use a linked list, but then realised that creating an array of each node just to iterate on them was not efficient.
 
 Instead, we simply used arrays, specifically the built-in `ArrayList`. That way, data could be stored contiguously while also being able to expand it.
@@ -48,13 +102,8 @@ Another challenge we encountered was figuring out how to store user data. Format
 
 To overcome this, we simply used the built-in `Serializable`. Thanks to the design of our individual components being intended to store data in the first place (users, tests, etc.), we could make them implement `Serializable` to write Java objects as binary files and read them back at runtime. This abstracted the format for us and saved us time trying to create a format, as the format was tied to our code by Java.
 
-## Testing Checklist
-- [X] Create sample users
-- [X] Create sample tests
-- [X] Register sample users with sample test data
-- [X] `tests.dat` loads/stores from/to disk
-- [X] `users.dat` loads/stores from/to disk
-- [X] Program can read from `auth.txt` to authenticate educator accounts, otherwise will fall back on a default authentication code
-
-## Design Changes
+### Design Changes
 No significant design changes were made.
+
+## References
+[TODO] - primarily just the Swing/Java APIs
