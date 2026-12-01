@@ -17,15 +17,15 @@ Submission date: 1 December 2026
 
 | Feature | Name/Description |
 | --- | --- |
-| FR01 | Educator - Add test |
-| FR02 | Educator - Add Question |
-| FR03 | Educator - Display Tests |
-| FR04 | Educator - Display Questions |
-| FR05 | Educator - Enter Test Editor |
-| FR06 | Student - Take Test |
-| FR07 | Accounts - Create Educator Account |
-| FR08 | Accounts - Create Student Account |
-| FR09 | Accounts - Account Sign-in |
+| FR-01 | Educator - Add test |
+| FR-02 | Educator - Add Question |
+| FR-03 | Educator - Display Tests |
+| FR-04 | Educator - Display Questions |
+| FR-05 | Educator - Enter Test Editor |
+| FR-06 | Student - Take Test |
+| FR-07 | Accounts - Create Educator Account |
+| FR-08 | Accounts - Create Student Account |
+| FR-09 | Accounts - Account Sign-in |
 
 ## Software Requirements
 
