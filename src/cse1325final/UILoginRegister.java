@@ -1,11 +1,18 @@
 package cse1325final;
 
-import java.awt.Dimension;
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Dimension;
 import java.awt.GridLayout;
 
-import javax.swing.*;
+import javax.swing.ButtonGroup;
+import javax.swing.JButton;
+import javax.swing.JDialog;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JRadioButton;
+import javax.swing.JTextField;
 import javax.swing.border.EmptyBorder;
 
 import cse1325final.Backend.DuplicateUsernameException;
@@ -151,7 +158,7 @@ public class UILoginRegister extends JDialog {
 
 //		add(this.usernameLabel);
 //		add(this.usernameField);
-//		
+//
 //		add(passwordField);
     }
 
@@ -195,10 +202,11 @@ public class UILoginRegister extends JDialog {
 
     public void submit() {
         System.out.println("submitting");
-        if (this.isRegistry)
+        if (this.isRegistry) {
             register();
-        else
+        } else {
             login();
+        }
     }
 
     public PermissionLevel getCurrentLevel() {

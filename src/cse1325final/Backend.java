@@ -1,7 +1,7 @@
 package cse1325final;
 
+import java.io.IOException;
 import java.util.ArrayList;
-import java.io.*;
 
 public class Backend {
     private static final DataManager dataManager = new DataManager(false, false);
@@ -74,15 +74,7 @@ public class Backend {
 
         User user = dataManager.getUser(username);
 
-        if (user == null) {
-            return false;
-        }
-
-        if (!password.equals(user.getPassword())) {
-            return false;
-        }
-
-        if (user.getPermissionLevel() == PermissionLevel.NONE) {
+        if ((user == null) || !password.equals(user.getPassword()) || (user.getPermissionLevel() == PermissionLevel.NONE)) {
             return false;
         }
 
@@ -322,8 +314,9 @@ public class Backend {
 
     public static TestRecord getRecord(Test test, int userID) {
         for (TestRecord record : test.getResults()) {
-            if (record.getUserId() == userID)
+            if (record.getUserId() == userID) {
                 return record;
+            }
         }
         return null;
     }

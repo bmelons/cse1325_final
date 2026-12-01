@@ -105,8 +105,9 @@ public class UITextInput extends JDialog {
 
     public void confirm() {
         String text = this.inputField.getText().trim();
-        if (text.isEmpty())
+        if (text.isEmpty()) {
             return;
+        }
         this.result = text;
         this.dispose();
     }
@@ -118,7 +119,7 @@ public class UITextInput extends JDialog {
 
     /**
      * opens and awaits input
-     * 
+     *
      * @return The input string, null if canceled/closed
      */
     public String showDialog() {

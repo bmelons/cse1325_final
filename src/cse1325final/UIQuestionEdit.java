@@ -14,6 +14,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.JTextField;
+import javax.swing.WindowConstants;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
@@ -55,7 +56,7 @@ public class UIQuestionEdit extends JDialog {
         this.setResizable(false);
         this.setLayout(new BorderLayout(10, 10));
         this.fields = new ArrayList<>();
-        this.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
+        this.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         this.addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
             public void windowClosing(java.awt.event.WindowEvent e) {
@@ -125,7 +126,7 @@ public class UIQuestionEdit extends JDialog {
                 onNumberChanged();
             }
         });
-        this.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
+        this.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         this.addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
             public void windowClosing(java.awt.event.WindowEvent e) {
@@ -141,8 +142,9 @@ public class UIQuestionEdit extends JDialog {
 
     private void update() {
         final TestQuestion question = this.getLinkedQuestion();
-        if (question == null)
+        if (question == null) {
             return;
+        }
 
         this.clearQuestion();
         this.questionField.setText(question.getQuestion());
@@ -222,7 +224,7 @@ public class UIQuestionEdit extends JDialog {
 
     /**
      * makes a panel with add and remove buttons for multiple choice questions
-     * 
+     *
      * @return
      */
     private void makeMCQuestionControls() {
@@ -266,8 +268,9 @@ public class UIQuestionEdit extends JDialog {
     }
 
     public void setType(QuestionType type) {
-        if (this.getLinkedQuestion().getQuestionType() == type)
+        if (this.getLinkedQuestion().getQuestionType() == type) {
             return;
+        }
         this.getLinkedQuestion().setQuestion(this.questionField.getText());
         if (this.getLinkedQuestion().getQuestionType() == QuestionType.MULTIPLE_CHOICE) {
             this.saveFields();
@@ -291,11 +294,9 @@ public class UIQuestionEdit extends JDialog {
 
     public void updateNextMC() {
         if (this.getLinkedQuestion() == null
-                || this.getLinkedQuestion().getQuestionType() != QuestionType.MULTIPLE_CHOICE) {
+                || this.getLinkedQuestion().getQuestionType() != QuestionType.MULTIPLE_CHOICE || (confirmButton == null)) {
             return;
         }
-        if (confirmButton == null)
-            return;
         confirmButton.setEnabled(this.selectedField != null);
     }
 

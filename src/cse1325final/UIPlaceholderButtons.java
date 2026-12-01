@@ -1,12 +1,12 @@
 package cse1325final;
 
-import javax.swing.JButton;
-import javax.swing.JPanel;
-import javax.swing.border.LineBorder;
-
 import java.awt.Color;
 import java.awt.FlowLayout;
 import java.util.Random;
+
+import javax.swing.JButton;
+import javax.swing.JPanel;
+import javax.swing.border.LineBorder;
 
 public class UIPlaceholderButtons extends JPanel {
 

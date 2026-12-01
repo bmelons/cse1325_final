@@ -5,7 +5,6 @@ import java.awt.Component;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
-import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
@@ -40,11 +39,14 @@ public class UITestQuestionView extends JDialog {
         this.populateActions();
 
         this.list.bindMouseAdapter(new MouseAdapter() {
+            @Override
             public void mousePressed(MouseEvent event) {
-                if (event.getClickCount() == 1)
+                if (event.getClickCount() == 1) {
                     onSelected();
-                if (event.getClickCount() == 2)
+                }
+                if (event.getClickCount() == 2) {
                     editSelected();
+                }
             }
         });
 
@@ -56,11 +58,13 @@ public class UITestQuestionView extends JDialog {
     }
 
     public void editSelected() {
-        if (!list.getSelectionStatus())
+        if (!list.getSelectionStatus()) {
             return;
+        }
         int selectedIndex = list.getSelectedRow();
-        if (selectedIndex < 0 || selectedIndex >= linkedTest.getQuestions().size())
+        if (selectedIndex < 0 || selectedIndex >= linkedTest.getQuestions().size()) {
             return;
+        }
         TestQuestion question = this.getLinkedTest().getQuestion(selectedIndex);
         openQuestion(question, selectedIndex);
     }
@@ -72,18 +76,21 @@ public class UITestQuestionView extends JDialog {
     }
 
     public void removeQuestion() {
-        if (!list.getSelectionStatus())
+        if (!list.getSelectionStatus()) {
             return;
+        }
         int selectedIndex = list.getSelectedRow();
-        if (selectedIndex < 0 || selectedIndex >= linkedTest.getQuestions().size())
+        if (selectedIndex < 0 || selectedIndex >= linkedTest.getQuestions().size()) {
             return;
+        }
         this.getLinkedTest().removeQuestion(selectedIndex);
         this.populateQuestions();
     }
 
     public void updateButtonStatus() {
-        if (editButton == null || addQButton == null || removeQButton == null)
+        if (editButton == null || addQButton == null || removeQButton == null) {
             return;
+        }
         boolean isAnySelected = list.getSelectionStatus();
         this.editButton.setEnabled(isAnySelected);
         this.addQButton.setEnabled(true);
@@ -92,8 +99,9 @@ public class UITestQuestionView extends JDialog {
 
     // ui setup
     public void populateActions() {
-        if (list == null)
+        if (list == null) {
             return;
+        }
         this.makeAddQButton();
         this.makeRemoveQButton();
         this.makeEditButton();
@@ -110,8 +118,9 @@ public class UITestQuestionView extends JDialog {
                 String txt = (ansIdx != null && ansIdx >= 0 && ansIdx < question.getOptionCount())
                         ? question.getOption(ansIdx)
                         : null;
-                if (txt == null)
+                if (txt == null) {
                     txt = "N/A";
+                }
                 answer = "\"" + txt.strip() + "\"";
             }
             String count = question.getOptionCount().toString();
@@ -159,8 +168,9 @@ public class UITestQuestionView extends JDialog {
         editButton = new JButton("Edit");
         addToListButtons(editButton);
         editButton.addActionListener(e -> {
-            if (!list.getSelectionStatus())
+            if (!list.getSelectionStatus()) {
                 return;
+            }
             editSelected();
         });
     }

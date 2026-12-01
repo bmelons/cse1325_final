@@ -1,7 +1,7 @@
 package cse1325final;
 
+import java.io.IOException;
 import java.util.ArrayList;
-import java.io.*;
 
 public class DataManager {
     // Stored data

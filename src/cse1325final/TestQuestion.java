@@ -1,7 +1,7 @@
 package cse1325final;
 
-import java.util.ArrayList;
 import java.io.Serializable;
+import java.util.ArrayList;
 
 public class TestQuestion implements Serializable {
     private String question;
@@ -63,8 +63,9 @@ public class TestQuestion implements Serializable {
     }
 
     public String getOption(int i) {
-        if (getOptionCount() <= 0)
+        if (getOptionCount() <= 0) {
             return null;
+        }
         return options.get(i);
     }
 
@@ -95,6 +96,7 @@ public class TestQuestion implements Serializable {
         return submittedAnswer == answer;
     }
 
+    @Override
     public boolean equals(Object obj) {
         if (this == obj) {
             return true;

@@ -1,7 +1,7 @@
 package cse1325final;
 
-import java.util.ArrayList;
 import java.io.Serializable;
+import java.util.ArrayList;
 
 public class TestRecord implements Serializable {
     private int userId;

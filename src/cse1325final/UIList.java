@@ -9,7 +9,6 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
-import javax.swing.JTextField;
 import javax.swing.border.LineBorder;
 import javax.swing.table.DefaultTableModel;
 
@@ -76,7 +75,7 @@ public class UIList extends JPanel {
 
     /**
      * checks whether or not is a row selected
-     * 
+     *
      * @return true if a row is selected; false if a row is not selected
      */
     public boolean getSelectionStatus() {
@@ -177,6 +176,7 @@ public class UIList extends JPanel {
     /**
      * passes to list's jtable
      */
+    @Override
     public void setEnabled(boolean enabled) {
         this.table.setEnabled(enabled);
 

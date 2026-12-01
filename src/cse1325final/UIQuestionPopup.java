@@ -1,15 +1,27 @@
 package cse1325final;
 
-import javax.swing.*;
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.GridBagLayout;
+import java.util.ArrayList;
+
+import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
+import javax.swing.ButtonGroup;
+import javax.swing.JButton;
+import javax.swing.JDialog;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JRadioButton;
+import javax.swing.JTextField;
+import javax.swing.SwingConstants;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
 import cse1325final.Backend.IncompatibleRecordException;
 import cse1325final.Backend.InvalidPermissionsException;
 import cse1325final.Backend.InvalidTestException;
-
-import java.awt.*;
-import java.util.ArrayList;
 
 public class UIQuestionPopup extends JDialog {
     private JLabel questionLabel;
