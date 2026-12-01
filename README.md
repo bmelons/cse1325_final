@@ -4,12 +4,13 @@ NOTE: Add the file(s) you worked on and your name to this list to keep track of 
 
 // github renders the table below with proper formatting automatically
 
-| File | Contributor(s) |
+| File | Contributora(s) |
 | ---  | --- |
 | `Backend.java` | Andrew Gowan, Great Okunola |
 | `DataFile.java` | Great Okunola |
 | `DataManager.java` | Andrew Gowan, Great Okunola |
 | `Frontend.java` | Andrew Gowan |
+| `PermissionLevel.java` | Great Okunola |
 | `QuestionType.java` | Andrew Gowan |
 | `Test.java` | Andrew Gowan, Great Okunola |
 | `TestQuestion.java` | Great Okunola |
@@ -18,7 +19,10 @@ NOTE: Add the file(s) you worked on and your name to this list to keep track of 
 | `UIList.java` | Andrew Gowan |
 | `UILoginRegister.java` | Andrew Gowan |
 | `UIQuestionEdit.java` | Andrew Gowan |
+| `UIQuestionPopup.java` | Andrew Gowan |
+| `UIRadioField.java` | Andrew Gowan |
 | `UITestQuestionView.java` | Andrew Gowan |
+| `UITextInput.java` | Andrew Gowan |
 | `User.java`   | Great Okunola |
 
 
