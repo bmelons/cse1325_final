@@ -36,6 +36,15 @@ Afterwards, development split here: Andrew worked on frontend code, while Great 
 
 In the ending stages, Andrew finalised the UI and registration code and Great handled the file load/stores for test and registration data. Educator account authentication was also completed.
 
+## Challenges and Lessons
+A challenge we ran into involved figuring out how best to store data, especially for iteration purposes. At first we planned to use a linked list, but then realised that creating an array of each node just to iterate on them was not efficient.
+
+Instead, we simply used arrays, specifically the built-in `ArrayList`. That way, data could be stored contiguously while also being able to expand it.
+
+Another challenge we encountered was figuring out how to store user data. Formatting it manually with a custom-defined format seemed like a lot of effort that could easily be wasted if one careless change was made.
+
+To overcome this, we simply used the built-in `Serializable`. Thanks to the design of our individual components being intended to store data in the first place (users, tests, etc.), we could make them implement `Serializable` to write Java objects as binary files and read them back at runtime. This abstracted the format for us and saved us time trying to create a format, as the format was tied to our code by Java.
+
 ## Testing Checklist
 - [X] Create sample users
 - [X] Create sample tests
