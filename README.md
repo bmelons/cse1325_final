@@ -17,15 +17,15 @@ Submission date: 1 December 2026
 
 | Feature | Name/Description |
 | --- | --- |
-| FR-01 | Educator - Add test |
-| FR-02 | Educator - Add Question |
-| FR-03 | Educator - Display Tests |
-| FR-04 | Educator - Display Questions |
-| FR-05 | Educator - Enter Test Editor |
-| FR-06 | Student - Take Test |
-| FR-07 | Accounts - Create Educator Account |
-| FR-08 | Accounts - Create Student Account |
-| FR-09 | Accounts - Account Sign-in |
+| FR-01 | (Educator) Add Test |
+| FR-02 | (Educator) Add Test Question |
+| FR-03 | Display Tests |
+| FR-04 | Display Questions |
+| FR-05 | (Educator) Enter Test Editor |
+| FR-06 | (Student) Take Test |
+| FR-07 | (Accounts) Create Educator Account |
+| FR-08 | (Accounts) Create Student Account |
+| FR-09 | (Accounts) Account Sign-in |
 
 ## Software Requirements
 - Program was developed and tested on Java 26+ (but should work on any reasonably "recent" version)
@@ -51,8 +51,41 @@ java src/cse1325final/Frontend.java
 ```
 
 ## Usage Guide
+### FR-07, FR-08: Creating a User Account
+- Click `Register`.
+- Depending on the account type, click on the button next to either `Student` or `Educator`.
+- Enter user details.
 
-[TODO]
+For educator accounts, you must enter an authorisation code. The default is `1234`, but it is highly recommended to create a file called `auth.txt` and enter the code there as such:
+```env
+EDUCATOR_AUTH_CODE=YourCodeHere
+```
+
+If the default code is entered, `auth.txt` will be generated with `EDUCATOR_AUTH_CODE` filled in with the default code for you.
+
+### FR-09: Account Sign-in
+- Click on `Login` and enter the details for the user whose account you want to access. If the credentials are correct, you will be logged in
+
+### FR-01: Add Test
+- Make sure you are logged in as an educator.
+- Click `Create Test`.
+- You will be prompted to enter a name for this test. Enter one and click `Confirm.`
+- This will create an empty test.
+
+### FR-02, FR-05: Add and Edit Test Questions
+- Make sure you are logged in as an educator.
+- Select a test in the list and click `Edit Test`. You can also double-click on a test.
+- Here you can `Add`, `Remove`, or `Edit` Test questions. Each test question will have question text, a question type (multiple choice or numeric), and a correct answer.
+
+### FR-03: Display Test
+In the `View Tests` tab, tests are displayed in a list. For students, double-clicking on any test will begin the test. For educators, three additional menu buttons are found below the list in the bottom bar. You can click on `Edit Test` to edit a selected test, `Delete Test` to delete a test, or `Create Test` to create a new test as described above. Double-clicking on a test while logged in as an educator will also send you into the test editing UI.
+
+In the `Gradebook` tab, test grades are displayed. For students, test scores for each test the student has taken will be listed. For educators, test scores for the currently selected student will be listed. You can change the selected student via the dropdown in the bottom bar.
+
+### FR-04, FR-06: Take Test
+- Make sure you are logged in as a student.
+- Go to the `View Tests` tab and double-click on any test seen in the listing.
+- For every question in the test, answer the question and click `Submit` to move onto the next question or end the test.
 
 ## UML Diagram
 The UML diagram included in this project is `Group7_FinalUML.pdf`
@@ -76,7 +109,10 @@ A check next to the description indicates that the test passed.
 No software limitations found.
 
 ## Potential Future Enhancements
-[TODO]
+- Potentially add string question response types for short answer responses/manual educator review
+- Software theming
+- Question order randomisation
+- Load questions from a pool of related questions
 
 ## Credits, File Contributions, and Development Log
 ### Invididual File Contributions
