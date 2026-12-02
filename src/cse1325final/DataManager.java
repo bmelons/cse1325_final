@@ -174,9 +174,26 @@ public class DataManager {
         if (user == null) {
             return;
         }
-
+        // checking if user has taken test
+        TestRecord existingRecord = null;
+        ArrayList<TestRecord> arrayList = test.getResults();
+        for (TestRecord rc : arrayList) {
+            if (rc.getTestId() == record.getTestId()) {
+                existingRecord = rc;
+            }
+        }
+        
+        if (existingRecord != null) {
+            // get rid of the old record if it's found
+            arrayList.remove(existingRecord);
+            test.setResults(arrayList);
+        }
+        else {
+            // if no old record is found, log the test in the student's list of testIDs
+            user.addTestTaken(record.getTestId());
+        }
+        
         test.addResult(record);
-        user.addTestTaken(record.getTestId());
         System.out.println(user.toString());
 
         saveUserData();
