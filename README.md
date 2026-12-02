@@ -1,5 +1,3 @@
-NOTE: TURN THIS INTO A _***PDF***_ WHEN THE PROJECT IS DONE
-
 # Testing Software
 by CSE 1325 003 - Group 7
 
@@ -90,20 +88,44 @@ In the `Gradebook` tab, test grades are displayed. For students, test scores for
 ## UML Diagram
 The UML diagram included in this project is `Group7_FinalUML.pdf`
 
-[TODO]
+Brief of important classes implemented:
+### `Frontend`
+- Consolidates interface
+- Owns `Backend`
+### `Backend`
+- Organises user registration, logic and processing, and file I/O
+- Owns `DataManager` and `DataFile`
+### `DataManager`
+- Manages individual data pieces
+- Owns `Test`, `User`, etc.
+### `TestRecord`
+- Keeps track of user test data
+
+etc. More details can be found in the attached UML diagram.
 
 ## Testing Checklist
-A check next to the description indicates that the test passed.
 
-[TODO]
+Testers: Taylor Lynch, Preston Truxillo
 
-- [X] Create sample users
-- [X] Create sample tests
-- [X] Register sample users with sample test data
-- [X] `tests.dat` loads/stores from/to disk
-- [X] `users.dat` loads/stores from/to disk
-- [X] Program can read from `auth.txt` to authenticate educator accounts, otherwise will fall back on a default authentication code
+Test Date: 1 December 2026
 
+| Related FR | Test Input / Action | Expected Result | Actual Result | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| FR-01 | Log in as an educator and create a test with a valid name. | A new, empty test is created and displayed in the test list. | Test successfully created and displayed. | OK |
+| FR-02 | Open a test editor and add a multiple-choice and numeric question with valid answers. | Both questions are added to the selected test. | Questions successfully added. | OK |
+| FR-03 | Open the View Tests tab. | Available tests are displayed in the test list. | Tests successfully displayed. | OK |
+| FR-04 | Open a test containing questions. | Questions are displayed when taking the test. | Questions successfully displayed. | OK |
+| FR-05 | Log in as an educator, select a test, and enter the editor. | The selected test opens in the editing interface. | Test editor successfully opened. | OK |
+| FR-06 | Log in as a student, take a test, and submit answers. | Answers are processed, the test is completed, and the resulting grade is recorded. | Test successfully completed and results recorded. | OK |
+| FR-07 | Register an educator account using valid information and the correct authorization code. | An educator account is created successfully. | Educator account successfully created. | OK |
+| FR-08 | Register a student account using valid information. | A student account is created successfully. | Student account successfully created. | OK |
+| FR-09 | Sign in using valid account credentials. | The user is authenticated and granted access to the application. | Successfully authenticated. | OK |
+| FR-01, FR-02 | Attempt to create a test or question with missing or invalid information. | Invalid input is rejected or prevented from being submitted. | Invalid input was rejected and not saved. | OK |
+| FR-07, FR-08 | Attempt to register an account with missing information or an invalid educator authorization code. | Registration is rejected. | Registration was rejected with an error or prompt to retry. | OK |
+| FR-09 | Attempt to sign in with an incorrect OKword or nonexistent account. | Authentication fails and access is denied. | Login failed and access was denied. | OK |
+| FR-01, FR-02, FR-06, FR-07, FR-08, FR-09 | Integration: Create accounts, create a test with questions, sign in as a student, complete the test, and view the resulting grade. | The application correctly handles the complete workflow, including account, test, and grade data. | End-to-end workflow completed and grade recorded as expected. | OK |
+| FR-01, FR-03, FR-07, FR-08 | Create sample users and tests, then restart the application and check whether the data persists. | User and test data are successfully saved to and loaded from disk. | `users.dat` and `tests.dat` successfully loaded and stored data. | OK |
+| FR-07 | Provide an authorization code through `auth.txt`, then test educator registration. Also verify the default-code fallback when the file is absent. | The application reads the configured authorization code or falls back to the default code. | Both configuration and default-code behavior verified. | OK |
 
 ## Known Issues/Software Limitations
 No software limitations found.
