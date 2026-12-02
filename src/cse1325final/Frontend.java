@@ -127,7 +127,7 @@ public class Frontend {
                 editButton.setEnabled(hasOwnership);
             }
             if (deleteButton != null) {
-                editButton.setEnabled(hasOwnership);
+                deleteButton.setEnabled(hasOwnership);
             }
             break;
 
@@ -208,6 +208,7 @@ public class Frontend {
         if (user == null) {
             return;
         }
+        boolean gradebookMode = state == MainMenuStates.EDU_GRADEBOOK;
         ArrayList<Integer> recordIds = user.getTestsTaken();
         ArrayList<Test> testsTaken = new ArrayList<>();
         for (Integer id : recordIds) {
@@ -217,6 +218,11 @@ public class Frontend {
         list.setColumns(SCORE_COLUMNS);
         list.setColumnWidths(SCORE_COLUMN_WIDTH_RATIO);
         for (Test test : testsTaken) {
+            boolean doesUserOwnTest = test.getAuthorId() == Backend.getCurrentUser().getID();
+            boolean isStudent = backend.getCurrentUser().getPermissionLevel().equals(PermissionLevel.STUDENT);
+            if (!doesUserOwnTest && !isStudent) {
+                continue;
+            }
             TestRecord crecord = Backend.getRecord(test, user.getID());
             double formattedScore = floor(crecord.getScore() * 10000) / 100;
             Object[] data = { test.getName(), formattedScore };
