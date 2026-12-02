@@ -158,4 +158,7 @@ To overcome this, we simply used the built-in `Serializable`. Thanks to the desi
 No significant design changes were made from the first submission of our project.
 
 ## References
-[TODO] - primarily just the Swing/Java APIs
+- [java.util.ArrayList](https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/util/ArrayList.html)
+- [java.util.Properties](https://docs.oracle.com/javase/8/docs/api/java/util/Properties.html)
+- [java.io.Serializable](https://docs.oracle.com/javase/8/docs/api/java/io/Serializable.html)
+- [Swing Framework](https://docs.oracle.com/javase/8/docs/api/javax/swing/package-summary.html)
